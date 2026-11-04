@@ -1,0 +1,7 @@
+{
+  "_source": "products-bundle section, 8.5.0. Commit 95a643f7a [ShopifyTheme-1163]: setting subheading (text) became description (textarea), same default and label. Commit bc2e5de34 [ShopifyTheme-1179]: bundler_text changed type text -> richtext; Shopify rejects plain text there on push ('All top level nodes must be <p>, <ul>, <ol> or <h1>-<h6>'), so the value is wrapped in <p>. Found on tasharose 2026-10-22.",
+  "sectionSettings": [
+    { "sectionType": "products-bundle", "from": "subheading", "to": "description" },
+    { "sectionType": "products-bundle", "from": "bundler_text", "to": "bundler_text", "transform": "richtext" }
+  ]
+}

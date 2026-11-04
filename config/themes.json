@@ -1,0 +1,39 @@
+{
+  "eurus": {
+    "vendorRepo": "https://x-gitlab.bsscommerce.com/bsssupport/shopify-x-theme.git",
+    "srcDir": "src",
+    "workspace": "workspaces/eurus",
+    "storesRemote": null,
+    "pushExclude": [],
+    "buildOutputs": [
+      "assets/theme.css.liquid",
+      "assets/theme-md.css.liquid",
+      "assets/theme-lg.css.liquid",
+      "assets/theme-xl.css.liquid",
+      "assets/rtl.css.liquid",
+      "assets/secondary-css.css.liquid"
+    ]
+  },
+  "maximize": {
+    "vendorRepo": "https://x-gitlab.bsscommerce.com/shopify-development-x-team/shopify-maximize-theme.git",
+    "tagReleasesFrom": "vendor/main",
+    "srcDir": "src",
+    "workspace": "workspaces/maximize",
+    "storesRemote": null,
+    "pushExclude": [],
+    "buildOutputs": [
+      "assets/theme.css.liquid",
+      "assets/theme-sm.css.liquid",
+      "assets/theme-max-lg.css.liquid",
+      "assets/theme-md.css.liquid",
+      "assets/theme-lg.css.liquid",
+      "assets/theme-xl.css.liquid",
+      "assets/search-page.css.liquid",
+      "assets/rtl.css.liquid",
+      "assets/gift-card.css.liquid",
+      "assets/section-promotion-grid.css",
+      "assets/segmented-banner.css",
+      "assets/bulk-order.css"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "_source": "vendor commit 03893c15d [SCRUM-270] sync Swipe/Carousel type (10.4.0). Mobile arrows checkbox -> pagination style select. In <=10.3.0 a mobile slider without arrows showed a progress bar (= line), except blocks/item-group which showed nothing. Testimonials and video-looping show_pagination drove dots on desktop and mobile.",
+  "sectionSettings": [
+    { "sectionType": "testimonials", "from": "show_pagination", "to": ["pagination_desktop", "pagination_mobile"], "values": { "true": "dots", "false": "none" } },
+    { "sectionType": "video-looping", "from": "show_pagination", "to": ["pagination_desktop", "pagination_mobile"], "values": { "true": "dots", "false": "none" } },
+    { "sectionType": "*", "from": "enable_arrow_mobile", "to": "pagination_mobile", "values": { "true": "arrows", "false": "line" } }
+  ],
+  "blockSettings": [
+    { "blockType": "item-group", "from": "enable_arrow_mobile", "to": "pagination_mobile", "values": { "true": "arrows", "false": "none" } }
+  ]
+}

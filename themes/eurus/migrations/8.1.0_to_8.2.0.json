@@ -1,0 +1,6 @@
+{
+  "_source": "8.2.0 moved newsletter form_width (small/large, default large) from the email_form block to the newsletter section. migrate-data cannot move a block value to its section, so the block value is dropped: harmless when it is \"large\" (= new section default). If a store had \"small\", set the newsletter section form_width to small by hand. Found on tasharose 2026-10-22.",
+  "blockSettings": [
+    { "blockType": "email_form", "from": "form_width", "to": null }
+  ]
+}

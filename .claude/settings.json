@@ -1,0 +1,85 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bash scripts/theme-info.sh:*)",
+      "Bash(bash scripts/theme-pull.sh:*)",
+      "Bash(node scripts/shot.mjs:*)",
+      "Bash(node scripts/inventory.mjs:*)",
+      "Bash(shopify theme list:*)",
+      "Bash(npm test)",
+      "Bash(bash scripts/drive-upload.sh:*)",
+      "Bash(bash scripts/theme-push.sh:*)",
+      "Bash(bash scripts/theme-copy.sh:*)",
+      "Bash(bash scripts/push-guard.sh:*)",
+      "Bash(bash scripts/live-push.sh:*)",
+      "Bash(node scripts/lowrisk-check.mjs:*)",
+      "Bash(node scripts/review-pack.mjs:*)",
+      "Bash(bash scripts/deploy-approved.sh:*)",
+      "Bash(node scripts/update/update.mjs:*)",
+      "Bash(node scripts/update/finalize.mjs:*)",
+      "Bash(node scripts/update/push.mjs:*)",
+      "Bash(node scripts/update/review.mjs:*)",
+      "Bash(node scripts/update/validate.mjs:*)",
+      "Bash(node scripts/update/check-carryover.mjs:*)",
+      "Bash(node scripts/update/migrate-data.mjs:*)",
+      "Bash(node scripts/update/vendor-diff.mjs:*)",
+      "Bash(node scripts/update/review-pdf.mjs:*)",
+      "Bash(bash scripts/drive-download.sh:*)"
+    ],
+    "ask": [],
+    "deny": [
+      "Edit(/scripts/**)",
+      "Read(~/AppData/Roaming/rclone/**)",
+      "Bash(shopify theme publish:*)",
+      "Bash(shopify theme delete:*)",
+      "Bash(shopify theme rename:*)",
+      "Bash(shopify theme push:*)",
+      "Bash(shopify theme duplicate:*)",
+      "PowerShell(shopify theme publish:*)",
+      "PowerShell(shopify theme delete:*)",
+      "PowerShell(shopify theme rename:*)",
+      "PowerShell(shopify theme push:*)",
+      "PowerShell(shopify theme duplicate:*)",
+      "Read(~/.config/shopify/**)",
+      "Read(~/AppData/Roaming/shopify-cli-kit-nodejs/**)",
+      "Read(~/AppData/Local/shopify-cli-kit-nodejs/**)",
+      "Read(~/Library/Preferences/shopify-cli-kit-nodejs/**)",
+      "Read(~/AppData/Local/Google/Chrome/User Data/**)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/scripts/theme-*.sh)",
+      "Edit(/scripts/lib/**)",
+      "Edit(/config/agent.json)",
+      "Read(./state/pms-browser/**)",
+      "Edit(/state/approvals/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-shopify.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__claude-in-chrome__navigate",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/guard-browser.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__claude-in-chrome__javascript_tool|mcp__claude-in-chrome__browser_batch",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/guard-admin-api.mjs\"" }]
+      }
+    ]
+  }
+}

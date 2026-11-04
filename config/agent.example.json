@@ -1,0 +1,28 @@
+{
+  "mode": "auto",
+  "maxFixRounds": 3,
+  "maxJobsPerRun": 10,
+  "watch": {
+    "intervalSec": 60,
+    "concurrency": 1,
+    "maxAttempts": 2,
+    "claudeCmd": "claude",
+    "model": "opus"
+  },
+  "push": {
+    "maxFiles": 5,
+    "maxLines": 150
+  },
+  "maxThemesBeforeCopy": 18,
+  "drive": {
+    "resultsFolderId": "1sXOVQRZvRIIm4DxZyuIGDZ_QddlGCABb"
+  },
+  "pms": {
+    "baseUrl": "https://pms.bssgroup.vn",
+    "agentAccountName": "BOT X.XS - Theme Support"
+  },
+  "humanFallback": {
+    "default": "Trần Hữu Kiên",
+    "byProject": {}
+  }
+}

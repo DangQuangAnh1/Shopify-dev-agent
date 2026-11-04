@@ -1,0 +1,13 @@
+node_modules/
+jobs/*
+!jobs/.gitkeep
+state/*
+!state/.gitkeep
+config/agent.json
+.env
+.env.*
+*.log
+.claude/settings.local.json
+workspaces/
+output/
+stores/*
