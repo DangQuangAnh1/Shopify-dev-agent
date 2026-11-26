@@ -74,7 +74,11 @@ Order for "only raise": `nho < vua < lon < can-ba`; `chua-ro` stops the flow reg
 
 ## Project mode — the agent inside a theme project repo (`project.local.json` at the agent root)
 Layout: `<project>/` = the client's theme repo (own git, e.g. `delivery/p62-mybaskets`); the agent is a clone of the main
-agent repo at `<project>/.shopify-dev-agent/`. Claude Code is started IN the agent folder (its hooks/settings apply).
+agent repo at `<project>/.shopify-dev-agent/`. Claude Code may be opened at the PROJECT ROOT (usual) or in the agent folder:
+setup writes local launcher files at the project root (`.claude/settings.local.json` with the agent's permissions and
+hooks, skill / command / agent wrappers that point to the real files, `CLAUDE.local.md` importing the agent's CLAUDE.md),
+all git-excluded. Opened at the root → the FIRST Bash call is `cd .shopify-dev-agent`; agent-relative paths (`jobs/`,
+`scripts/`, skill scripts) from anywhere else are blocked by the hook. Re-run setup after updating the agent (wrappers).
 
 First run in a project (the agent folder sits inside a theme repo and there is no `project.local.json` yet) — before
 any task: `git clone <main agent repo> <project>/.shopify-dev-agent` → `cd` there → `npm install` →
@@ -85,7 +89,7 @@ any task: `git clone <main agent repo> <project>/.shopify-dev-agent` → `cd` th
   with the pull / push / `theme dev` commands for the dev theme and a pull-only command for live. Rewritten when the dev
   or live theme changes. Show it to Ánh after the first setup.
 - It also adds `/.shopify-dev-agent/` and `/theme-guide.md` to `<project>/.git/info/exclude` (local only), lets Claude
-  edit `<project>`, and points lessons to the main repo's `knowledge/`. Then `claude` in the agent folder.
+  edit `<project>`, points lessons to the main repo's `knowledge/` and writes the launcher. Then `claude` in `<project>`.
 
 Rules (hook-enforced; `dev-guard.mjs` exits 9):
 - Edit the project's files IN PLACE (`<project>/sections/…`), not a pulled `work/`. No `theme-pull` of the code.

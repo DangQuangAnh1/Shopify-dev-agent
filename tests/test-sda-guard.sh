@@ -57,7 +57,15 @@ pallowed "shopify theme dev --store st --path jobs/T-1/preview-live --port 9293"
 pallowed "node .claude/skills/sda-core/scripts/project.mjs preview jobs/T-1 --content live"
 pallowed "node .claude/skills/sda-core/scripts/agent-sync.mjs to-main"
 pallowed "bash scripts/theme-pull.sh st 111 jobs/T-1/content-live"
-rm -rf "$PD"
+# launcher: Claude opened at the project root → agent-relative paths only from the agent folder
+PRJ="$(mktemp -d)"; AG="$PRJ/.shopify-dev-agent"; mkdir -p "$AG"; echo '{}' > "$AG/project.local.json"
+runc() { node -e 'process.stdout.write(JSON.stringify({cwd:process.argv[2],tool_input:{command:process.argv[1]}}))' "$1" "$2" | CLAUDE_PROJECT_DIR="$AG" bash "$H" >/dev/null 2>&1; }
+runc "node .claude/skills/sda-core/scripts/project.mjs start jobs/T-1" "$PRJ" && bad "relative agent command from the project root must be blocked" || ok
+runc "bash scripts/theme-pull.sh st 1 jobs/T-1/content-live" "$PRJ" && bad "scripts/ from the project root must be blocked" || ok
+runc "node .claude/skills/sda-core/scripts/project.mjs start jobs/T-1" "$AG" && ok || bad "same command from the agent folder allowed"
+runc "git status" "$PRJ" && ok || bad "plain commands from the project root allowed"
+runc "ls sections" "$PRJ" && ok || bad "project paths from the project root allowed"
+rm -rf "$PD" "$PRJ"
 
 S="$ROOT/.claude/settings.json"
 for rule in 'Edit(/.claude/skills/sda-core/scripts/dev-guard.mjs)' 'Bash(shopify app deploy:*)' 'Bash(git -C knowledge push:*)'; do

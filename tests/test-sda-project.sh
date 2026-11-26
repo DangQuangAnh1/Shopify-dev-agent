@@ -80,7 +80,20 @@ grep -qx '/.shopify-dev-agent/' "$P/.git/info/exclude" && ok || bad "agent folde
 grep -q "\"$P\"" "$A/.claude/settings.local.json" && ok || bad "settings.local.json additionalDirectories has the project"
 grep -q '"learningsRepoPath"' "$A/project.local.json" && grep -q "$MAIN/knowledge" "$A/project.local.json" && ok || bad "lessons go to the main store"
 [ "$(cd "$A" && node .claude/skills/sda-core/scripts/config.mjs learnings.repoPath)" = "$MAIN/knowledge" ] && ok || bad "config learnings.repoPath = main store"
+# launcher at the project root (open Claude Code in the project folder)
+RS="$P/.claude/settings.local.json"
+grep -q 'CLAUDE_PROJECT_DIR=\\"$CLAUDE_PROJECT_DIR/.shopify-dev-agent\\"' "$RS" && grep -q '.shopify-dev-agent/.claude/hooks/guard-shopify.sh' "$RS" && ok || bad "root settings: hook points into the agent folder"
+grep -q 'Edit(/.shopify-dev-agent/scripts/\*\*)' "$RS" && grep -q 'Edit(/.claude/settings.local.json)' "$RS" && ok || bad "root settings: deny paths rewritten"
+grep -q 'name: sda-dev-task' "$P/.claude/skills/sda-dev-task/SKILL.md" && grep -q '.shopify-dev-agent/.claude/skills/sda-dev-task/SKILL.md' "$P/.claude/skills/sda-dev-task/SKILL.md" && ok || bad "skill wrapper"
+grep -q '.shopify-dev-agent/.claude/commands/xu-ly-dev.md' "$P/.claude/commands/xu-ly-dev.md" && grep -q 'argument-hint' "$P/.claude/commands/xu-ly-dev.md" && ok || bad "command wrapper"
+grep -q '^@.shopify-dev-agent/CLAUDE.md' "$P/CLAUDE.local.md" && grep -q 'cd .shopify-dev-agent' "$P/CLAUDE.local.md" && ok || bad "CLAUDE.local.md imports the agent rules"
+[ -z "$(git -C "$P" status --porcelain)" ] && ok || bad "launcher files are git-excluded ($(git -C "$P" status --porcelain | head -3))"
+mkdir -p "$P/.claude/skills/estimate"; echo "mine" > "$P/.claude/skills/estimate/SKILL.md"
 expect 0 "setup again (idempotent)" $PJ setup
+[ "$(cat "$P/.claude/skills/estimate/SKILL.md")" = mine ] && ok || bad "an existing non-generated skill is not overwritten"
+echo "$out" | grep -q 'NOT overwritten.*estimate' && ok || bad "setup reports the skipped file"
+[ "$(grep -c '^/.claude/skills/sda-core/$' "$P/.git/info/exclude")" = 1 ] && ok || bad "exclude lines not duplicated"
+rm -rf "$P/.claude/skills/estimate"; $PJ setup >/dev/null 2>&1
 [ "$(grep -c '^/.shopify-dev-agent/$' "$P/.git/info/exclude")" = 1 ] && ok || bad "exclude line once"
 
 # --- task: Ánh had an uncommitted edit before the task; it must not count ---

@@ -1,8 +1,8 @@
 diff --git aa/.claude/hooks/guard-shopify.sh bb/.claude/hooks/guard-shopify.sh
-index 8b56d93..3608d5c 100644
+index 8b56d93..9167c2e 100644
 --- aa/.claude/hooks/guard-shopify.sh
 +++ bb/.claude/hooks/guard-shopify.sh
-@@ -29,6 +29,27 @@ if printf '%s' "$norm" | grep -Eqi '(^|[^a-z0-9_-])theme[ :]+(push|duplicate|sha
+@@ -29,6 +29,38 @@ if printf '%s' "$norm" | grep -Eqi '(^|[^a-z0-9_-])theme[ :]+(push|duplicate|sha
    block "chỉ push qua 'bash scripts/theme-push.sh <store> <theme_id> <work_dir> [files]' và tạo copy qua 'bash scripts/theme-copy.sh'."
  fi
  
@@ -15,6 +15,17 @@ index 8b56d93..3608d5c 100644
 +# in place. No git push, no commit or history change in any repo except its own jobs/ and knowledge stores,
 +# no theme push of any kind (preview only through `shopify theme dev`).
 +if [ -f "${CLAUDE_PROJECT_DIR:-.}/project.local.json" ]; then
++  # Claude may be opened at the project root (launcher): agent-relative paths only work from the agent folder.
++  hook_cwd="$(printf '%s' "$input" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).cwd||""))}catch(e){}})')"
++  agent_dir="$(cd "${CLAUDE_PROJECT_DIR:-.}" && pwd -P)"
++  if [ -n "$hook_cwd" ]; then
++    case "$(cd "$hook_cwd" 2>/dev/null && pwd -P)/" in
++      "$agent_dir"/*) ;;
++      *) if printf '%s' "$norm" | grep -Eq '(^|[ ;|&(=])(\./)?((jobs|scripts|state)/|config/agent\.json|\.claude/skills/[^ ]*/scripts/)'; then
++           block "chạy 'cd $agent_dir' trước: jobs/, scripts/, … tính từ folder agent (không ghi vào project)."
++         fi ;;
++    esac
++  fi
 +  if printf '%s' "$norm" | grep -Eqi '(^|[^a-z0-9_-])git( -[cC] [^ ]+)* push([^a-z0-9_-]|$)'; then
 +    block "project mode: git push bị cấm (Ánh tự commit và push)."
 +  fi
@@ -30,7 +41,7 @@ index 8b56d93..3608d5c 100644
  # SAFE-05: không đọc credential
  if printf '%s' "$norm" | grep -Eqi 'shopify-cli-kit|\.config/shopify|Preferences/shopify|Login Data|User Data|/Cookies|(^|[ /=])\.env([ ;|&>)]|$)'; then
    block "không được đọc credential/cookie/.env (SAFE-05)."
-@@ -36,7 +57,7 @@ fi
+@@ -36,7 +68,7 @@ fi
  
  # Không cho sửa rào chắn qua shell (Edit/Write đã bị deny trong settings.json).
  # Chỉ chặn khi file được bảo vệ là đích của lệnh ghi/xoá; chạy script (kể cả kèm 2>&1) vẫn được.
