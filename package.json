@@ -12,6 +12,10 @@
     "shot": "node scripts/shot.mjs",
     "inventory": "node scripts/inventory.mjs"
   },
+  "dependencies": {
+    "axios": "^1.18.1",
+    "dotenv": "^17.4.2"
+  },
   "devDependencies": {
     "playwright": "1.48.2"
   }

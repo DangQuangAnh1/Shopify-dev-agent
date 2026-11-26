@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "name": "Collection-group",
+    "source_listing": "various",
+    "source_template": "collection.bundle-save.json",
+    "fingerprint": "f2902414"
+  },
+  "type": "section-items-list",
+  "settings": {
+    "section_width": "full-width",
+    "desktop_direction": "horizontal",
+    "mobile_direction": "vertical",
+    "background_media": "none",
+    "overlay_opacity": 20,
+    "padding_top": 48,
+    "padding_bottom": 0,
+    "spacing": 0,
+    "show_section_divider": false,
+    "color_tone": "color-store"
+  },
+  "blocks": {
+    "header-static": {
+      "type": "_group",
+      "static": true,
+      "name": "Header",
+      "settings": {
+        "desktop_direction": "col",
+        "mobile_direction": "col",
+        "desktop_vertical_alignment": "start",
+        "mobile_vertical_alignment": "start",
+        "desktop_horizontal_alignment": "center",
+        "mobile_horizontal_alignment": "center",
+        "width": "custom",
+        "desktop_group_width": 100,
+        "mobile_group_width": 100,
+        "height": "fit",
+        "desktop_group_height": 100,
+        "mobile_group_height": 100,
+        "background_media": "none",
+        "overlay_opacity": 20,
+        "group_link": "",
+        "open_new_window": false,
+        "gap": 0,
+        "spacing_choose_device": "mobile",
+        "desktop_padding_top": 0,
+        "desktop_padding_bottom": 0,
+        "desktop_padding_left": 0,
+        "desktop_padding_right": 0,
+        "mobile_padding_top": 0,
+        "mobile_padding_bottom": 4,
+        "mobile_padding_left": 0,
+        "mobile_padding_right": 0,
+        "show_border": false,
+        "show_border_mobile": false,
+        "color_tone": ""
+      },
+      "blocks": {
+        "heading_wMYbDx": {
+          "type": "heading",
+          "name": "Heading",
+          "settings": {
+            "heading": "Build Your Own Bundle",
+            "heading_tag": "h2",
+            "heading_size": "custom",
+            "desktop_font_size": 40,
+            "mobile_font_size": 32,
+            "line_height": 140,
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "spacing_choose_device": "desktop",
+            "desktop_padding_top": 0,
+            "desktop_padding_bottom": 0,
+            "desktop_padding_left": 0,
+            "desktop_padding_right": 0,
+            "mobile_padding_top": 0,
+            "mobile_padding_bottom": 0,
+            "mobile_padding_left": 0,
+            "mobile_padding_right": 0
+          },
+          "blocks": {}
+        },
+        "text_9ALz9g": {
+          "type": "text",
+          "name": "Text",
+          "settings": {
+            "text": "<p>Get everything you need (and nothing you don’t) by building a custom bundle with any three or more items.</p>",
+            "text_size": "medium",
+            "desktop_font_size": 14,
+            "mobile_font_size": 14,
+            "line_height": 140,
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "number_of_lines_shown": "none",
+            "read_more_label": "Read more",
+            "see_less_label": "See less",
+            "spacing_choose_device": "desktop",
+            "desktop_padding_top": 0,
+            "desktop_padding_bottom": 0,
+            "desktop_padding_left": 0,
+            "desktop_padding_right": 0,
+            "mobile_padding_top": 0,
+            "mobile_padding_bottom": 0,
+            "mobile_padding_left": 0,
+            "mobile_padding_right": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "heading_wMYbDx",
+        "text_9ALz9g"
+      ]
+    },
+    "items-list-static": {
+      "type": "_items-list",
+      "static": true,
+      "name": "Items list",
+      "settings": {
+        "display_type_desktop": "carousel",
+        "display_type_mobile": "grid",
+        "column_layout_desktop": 3,
+        "column_layout_tablet": 3,
+        "column_layout_mobile": "1",
+        "auto_play_time": 5,
+        "show_navigation_arrows": true,
+        "height": "fit",
+        "gap": 12,
+        "spacing_choose_device": "desktop",
+        "desktop_padding_top": 0,
+        "desktop_padding_bottom": 0,
+        "desktop_padding_left": 0,
+        "desktop_padding_right": 0,
+        "mobile_padding_top": 0,
+        "mobile_padding_bottom": 0,
+        "mobile_padding_left": 0,
+        "mobile_padding_right": 0,
+        "color_tone": ""
+      },
+      "blocks": {}
+    }
+  },
+  "block_order": [],
+  "match": {
+    "desktop_direction": "horizontal",
+    "sub_shape": "generic"
+  }
+}

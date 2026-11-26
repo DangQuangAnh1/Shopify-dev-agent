@@ -1,0 +1,24 @@
+{
+  "type": "flexible-area",
+  "settings": {
+    "heading": "",
+    "text": "",
+    "col_gap": 24
+  },
+  "blocks": {
+    "image_1": {
+      "type": "image",
+      "settings": {
+        "desktop_width": "25",
+        "mobile_width": "50",
+        "image": "shopify://shop_images/<name>.png",
+        "image_style": "rounded",
+        "content_alignment": "center",
+        "mobile_content_alignment": "center"
+      }
+    }
+  },
+  "block_order": [
+    "image_1"
+  ]
+}

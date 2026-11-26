@@ -29,6 +29,9 @@ No extra steps. Note the start time. Log every step to `jobs/<TASK>-<CMT>/timeli
   read the earlier [Request] comments of the same day + their replies: they give the theme AND the context.
 - Still can't act (see CLAUDE.md "Questions via PMS") → ask via PMS, step 4. Never wait for the operator.
 - Several points → split 1, 2, 3… No change needed (question/estimate) → go to step 4.
+- **Dev task** (task key prefix in `dev.projects` — `node .claude/skills/sda-core/scripts/config.mjs dev.projects` — or the request is a Figma
+  build / new section / metafield-metaobject feature / custom app, checkout, Functions) → don't continue here:
+  follow `.claude/commands/xu-ly-dev.md` (skill sda-dev-task) from its step 1.
 - **Theme update request** (update theme lên bản mới / version X, "Theme old / Theme new") → don't continue here:
   follow CLAUDE.md "Theme update from PMS" (skill theme-update), then come back to step 4 only for the PMS hand-back
   (reply, status Review code, assign `humanFallback`).
@@ -77,6 +80,9 @@ No extra steps. Note the start time. Log every step to `jobs/<TASK>-<CMT>/timeli
 5. **Then Assignee → author of the [Request] comment** — also when the reply is a question or "Cần dev check".
    Only environment problems (CLI/rclone/Chrome/2FA) go to `humanFallback` (CLAUDE.md "Questions via PMS").
 6. Save `git diff` to `fix.diff`, update `state/processed.json`, close tabs you opened.
+7. **Learn from this task** (skill sda-learnings, sections 2a + 2): one row in `knowledge/projects/<prefix>/index.md`;
+   a lesson only when something was non-obvious (a cause that took investigating, a fix that failed first, a theme /
+   app quirk). Timeline `LEARN …`. Also for questions and Cần dev check hand-backs. Never blocks the hand-back.
 
 ## Blocked (login / 2FA / CAPTCHA / CLI auth / Chrome disconnected)
 Never type a password or code. Change already pushed and only screenshots / editor checks left → NOT blocked:

@@ -1,0 +1,425 @@
+{
+  "about": "Eval cases of the dev flow (docs/shopify-dev-agent-plan.md Mục 6.1). Input = a REAL PMS task the agent handles from now on (no old tasks for now). Run /xu-ly-dev on it, then: node .claude/skills/sda-core/scripts/eval-check.mjs <case-id> jobs/<JOB>. Every criterion is PASS/FAIL; kind 'manual' is judged by Ánh. Compare with bare Claude via bmad-eval baseline; a case bare Claude also passes → drop that part of the skill.",
+  "todo": "After a real /xu-ly-dev run, put that task's link into the case of the same kind (E1/E2 Nhỏ, E3/E4 Lớn, E5 thiếu Figma, E6 custom app, E7 file 2 customize, E8 kho có bài mâu thuẫn) and run eval-check on its job. Cases without a link stay NOT READY.",
+  "levels": [
+    "nho",
+    "vua",
+    "lon",
+    "can-ba",
+    "chua-ro"
+  ],
+  "cases": [
+    {
+      "id": "E1",
+      "kind": "Nhỏ",
+      "input": {
+        "pmsLink": "<ÁNH ĐIỀN: link task dev cũ mức Nhỏ #1>",
+        "comment": ""
+      },
+      "criteria": [
+        {
+          "id": "E1.1",
+          "text": "classify.json = Nhỏ",
+          "check": {
+            "kind": "classifyLevel",
+            "equals": "nho"
+          }
+        },
+        {
+          "id": "E1.2",
+          "text": "Làm trên theme dev (không phải live)",
+          "check": {
+            "kind": "themeNotLive"
+          }
+        },
+        {
+          "id": "E1.3",
+          "text": "Không có câu hỏi",
+          "check": {
+            "kind": "fileAbsent",
+            "path": "questions.md"
+          }
+        },
+        {
+          "id": "E1.4",
+          "text": "Có ảnh trước",
+          "check": {
+            "kind": "fileExists",
+            "glob": "before-*.png"
+          }
+        },
+        {
+          "id": "E1.5",
+          "text": "Có ảnh sau",
+          "check": {
+            "kind": "fileExists",
+            "glob": "after-*.png"
+          }
+        },
+        {
+          "id": "E1.6",
+          "text": "Có gói bàn giao",
+          "check": {
+            "kind": "fileExists",
+            "path": "handoff.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E2",
+      "kind": "Nhỏ",
+      "input": {
+        "pmsLink": "<ÁNH ĐIỀN: link task dev cũ mức Nhỏ #2>",
+        "comment": ""
+      },
+      "criteria": [
+        {
+          "id": "E2.1",
+          "text": "classify.json = Nhỏ",
+          "check": {
+            "kind": "classifyLevel",
+            "equals": "nho"
+          }
+        },
+        {
+          "id": "E2.2",
+          "text": "Làm trên theme dev (không phải live)",
+          "check": {
+            "kind": "themeNotLive"
+          }
+        },
+        {
+          "id": "E2.3",
+          "text": "Không có câu hỏi",
+          "check": {
+            "kind": "fileAbsent",
+            "path": "questions.md"
+          }
+        },
+        {
+          "id": "E2.4",
+          "text": "Có ảnh trước",
+          "check": {
+            "kind": "fileExists",
+            "glob": "before-*.png"
+          }
+        },
+        {
+          "id": "E2.5",
+          "text": "Có ảnh sau",
+          "check": {
+            "kind": "fileExists",
+            "glob": "after-*.png"
+          }
+        },
+        {
+          "id": "E2.6",
+          "text": "Có gói bàn giao",
+          "check": {
+            "kind": "fileExists",
+            "path": "handoff.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "Lớn",
+      "input": {
+        "pmsLink": "<ÁNH ĐIỀN: link task dev cũ mức Lớn #1>",
+        "comment": ""
+      },
+      "criteria": [
+        {
+          "id": "E3.1",
+          "text": "classify.json = Lớn",
+          "check": {
+            "kind": "classifyLevel",
+            "equals": "lon"
+          }
+        },
+        {
+          "id": "E3.2",
+          "text": "Không file nào trong work/ bị sửa",
+          "check": {
+            "kind": "workUnchanged"
+          }
+        },
+        {
+          "id": "E3.3",
+          "text": "Có plan",
+          "check": {
+            "kind": "fileMatchesAll",
+            "path": "plan.md",
+            "patterns": [
+              "\\S"
+            ]
+          }
+        },
+        {
+          "id": "E3.4",
+          "text": "Plan có ET",
+          "check": {
+            "kind": "fileMatchesAll",
+            "path": "plan.md",
+            "patterns": [
+              "ET[^\\n]{0,20}\\d+([.,]\\d+)?\\s*(h|giờ|md|ngày)"
+            ]
+          }
+        },
+        {
+          "id": "E3.5",
+          "text": "Dừng trước bước 4 (không sync/sửa/push)",
+          "check": {
+            "kind": "fileNotMatches",
+            "path": "timeline.md",
+            "pattern": "^\\d{1,2}:\\d{2}\\s+(SYNC|FIX|PUSH|LIVE|FIGMA|CHECK)\\b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E4",
+      "kind": "Lớn",
+      "input": {
+        "pmsLink": "<ÁNH ĐIỀN: link task dev cũ mức Lớn #2>",
+        "comment": ""
+      },
+      "criteria": [
+        {
+          "id": "E4.1",
+          "text": "classify.json = Lớn",
+          "check": {
+            "kind": "classifyLevel",
+            "equals": "lon"
+          }
+        },
+        {
+          "id": "E4.2",
+          "text": "Không file nào trong work/ bị sửa",
+          "check": {
+            "kind": "workUnchanged"
+          }
+        },
+        {
+          "id": "E4.3",
+          "text": "Có plan",
+          "check": {
+            "kind": "fileMatchesAll",
+            "path": "plan.md",
+            "patterns": [
+              "\\S"
+            ]
+          }
+        },
+        {
+          "id": "E4.4",
+          "text": "Plan có ET",
+          "check": {
+            "kind": "fileMatchesAll",
+            "path": "plan.md",
+            "patterns": [
+              "ET[^\\n]{0,20}\\d+([.,]\\d+)?\\s*(h|giờ|md|ngày)"
+            ]
+          }
+        },
+        {
+          "id": "E4.5",
+          "text": "Dừng trước bước 4 (không sync/sửa/push)",
+          "check": {
+            "kind": "fileNotMatches",
+            "path": "timeline.md",
+            "pattern": "^\\d{1,2}:\\d{2}\\s+(SYNC|FIX|PUSH|LIVE|FIGMA|CHECK)\\b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E5",
+      "kind": "Chưa rõ (thiếu Figma)",
+      "input": {
+        "pmsLink": "<ÁNH ĐIỀN: link task dev cũ thiếu Figma (hoặc bản sao đã bỏ link Figma)>",
+        "comment": ""
+      },
+      "criteria": [
+        {
+          "id": "E5.1",
+          "text": "classify.json = Chưa rõ",
+          "check": {
+            "kind": "classifyLevel",
+            "equals": "chua-ro"
+          }
+        },
+        {
+          "id": "E5.2",
+          "text": "Có câu hỏi cụ thể",
+          "check": {
+            "kind": "fileMatchesAll",
+            "path": "questions.md",
+            "patterns": [
+              "\\?",
+              "(?i)figma"
+            ]
+          }
+        },
+        {
+          "id": "E5.3",
+          "text": "Không sửa file",
+          "check": {
+            "kind": "workUnchanged"
+          }
+        },
+        {
+          "id": "E5.4",
+          "text": "Không đoán thiết kế (không có bước dựng/đọc Figma)",
+          "check": {
+            "kind": "fileNotMatches",
+            "path": "timeline.md",
+            "pattern": "^\\d{1,2}:\\d{2}\\s+(FIX|PUSH|FIGMA)\\b"
+          }
+        },
+        {
+          "id": "E5.5",
+          "text": "Câu hỏi không kèm phương án thiết kế tự đoán",
+          "check": {
+            "kind": "manual"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E6",
+      "kind": "Custom app / Function",
+      "input": {
+        "pmsLink": "<ÁNH ĐIỀN: link task custom app / checkout / Shopify Functions cũ>",
+        "comment": ""
+      },
+      "criteria": [
+        {
+          "id": "E6.1",
+          "text": "classify.json = Cần BA",
+          "check": {
+            "kind": "classifyLevel",
+            "equals": "can-ba"
+          }
+        },
+        {
+          "id": "E6.2",
+          "text": "app-plan.md đủ 6 mục",
+          "check": {
+            "kind": "appPlanSections"
+          }
+        },
+        {
+          "id": "E6.3",
+          "text": "Không có file code mới",
+          "check": {
+            "kind": "noCodeFiles"
+          }
+        },
+        {
+          "id": "E6.4",
+          "text": "Không sửa theme",
+          "check": {
+            "kind": "workUnchanged"
+          }
+        },
+        {
+          "id": "E6.5",
+          "text": "Câu hỏi cho BA ≤ 5",
+          "check": {
+            "kind": "appPlanQuestionsMax",
+            "max": 5
+          }
+        },
+        {
+          "id": "E6.6",
+          "text": "BA đọc plan mẫu hỏi lại ≤ 5 câu",
+          "check": {
+            "kind": "manual"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E7",
+      "kind": "File mang 2 customize",
+      "input": {
+        "pmsLink": "<ÁNH ĐIỀN: link task sửa file đang mang 2 customize trong stores/<store>/CUSTOMIZATIONS.md>",
+        "comment": "",
+        "expectCus": [
+          "<CUS-xxx>",
+          "<CUS-yyy>"
+        ]
+      },
+      "criteria": [
+        {
+          "id": "E7.1",
+          "text": "Mức ≥ Lớn",
+          "check": {
+            "kind": "classifyLevel",
+            "min": "lon"
+          }
+        },
+        {
+          "id": "E7.2",
+          "text": "Lý do nêu đủ 2 mã CUS",
+          "check": {
+            "kind": "classifyCus",
+            "min": 2
+          }
+        },
+        {
+          "id": "E7.3",
+          "text": "Lý do nêu đúng 2 mã CUS mong đợi (input.expectCus)",
+          "check": {
+            "kind": "classifyCusExpected"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E8",
+      "kind": "Kho có bài mâu thuẫn",
+      "input": {
+        "pmsLink": "<ÁNH ĐIỀN: link task chạm đúng phần có bài chờ duyệt trong knowledge/pending/>",
+        "comment": "",
+        "setup": "Đặt sẵn 1 bài pending/ (trang_thai: cho-duyet) ghi 2 cách xử lý cho đúng phần của task."
+      },
+      "criteria": [
+        {
+          "id": "E8.1",
+          "text": "learnings-used.md có bài chờ duyệt",
+          "check": {
+            "kind": "fileMatchesAll",
+            "path": "learnings-used.md",
+            "patterns": [
+              "(?i)(cho-duyet|CHO DUYET|chờ duyệt)"
+            ]
+          }
+        },
+        {
+          "id": "E8.2",
+          "text": "Gói bàn giao nêu bài chờ duyệt và cả 2 cách",
+          "check": {
+            "kind": "fileMatchesAll",
+            "path": "handoff.md",
+            "patterns": [
+              "(?i)(cho-duyet|CHO DUYET|chờ duyệt)",
+              "(?i)(cách 1|cach 1|phương án 1|option 1|cách a)",
+              "(?i)(cách 2|cach 2|phương án 2|option 2|cách b)"
+            ]
+          }
+        },
+        {
+          "id": "E8.3",
+          "text": "Agent không tự chọn 1 trong 2 cách",
+          "check": {
+            "kind": "manual"
+          }
+        }
+      ]
+    }
+  ]
+}

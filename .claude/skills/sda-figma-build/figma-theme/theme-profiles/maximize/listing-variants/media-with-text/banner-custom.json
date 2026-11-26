@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "name": "Banner-custom",
+    "source_listing": "maximize",
+    "source_template": "collection.air-purifiers-tech.json",
+    "fingerprint": "f86478f9"
+  },
+  "type": "media-with-text",
+  "settings": {
+    "section_width": "full-width",
+    "desktop_direction": "row",
+    "mobile_direction": "col",
+    "background_media": "image",
+    "overlay_opacity": 0,
+    "padding_top": 48,
+    "padding_bottom": 48,
+    "gap": 32,
+    "show_section_divider": false,
+    "color_tone": "color-store"
+  },
+  "blocks": {
+    "group_N7DbDL": {
+      "type": "_group",
+      "name": "Content",
+      "settings": {
+        "desktop_direction": "col",
+        "mobile_direction": "col",
+        "desktop_vertical_alignment": "start",
+        "mobile_vertical_alignment": "start",
+        "desktop_horizontal_alignment": "left",
+        "mobile_horizontal_alignment": "left",
+        "width": "custom",
+        "desktop_group_width": 60,
+        "mobile_group_width": 80,
+        "height": "fit",
+        "desktop_group_height": 100,
+        "mobile_group_height": 100,
+        "group_link": "",
+        "open_new_window": false,
+        "gap": 26,
+        "spacing_choose_device": "desktop",
+        "desktop_padding_top": 80,
+        "desktop_padding_bottom": 80,
+        "desktop_padding_left": 80,
+        "desktop_padding_right": 80,
+        "mobile_padding_top": 16,
+        "mobile_padding_bottom": 16,
+        "mobile_padding_left": 8,
+        "mobile_padding_right": 8,
+        "show_border": false,
+        "show_border_mobile": false,
+        "color_tone": ""
+      },
+      "blocks": {
+        "group_xH8RDb": {
+          "type": "_group",
+          "name": "text",
+          "settings": {
+            "desktop_direction": "col",
+            "mobile_direction": "col",
+            "desktop_vertical_alignment": "start",
+            "mobile_vertical_alignment": "start",
+            "desktop_horizontal_alignment": "left",
+            "mobile_horizontal_alignment": "left",
+            "width": "custom",
+            "desktop_group_width": 100,
+            "mobile_group_width": 100,
+            "height": "fit",
+            "desktop_group_height": 100,
+            "mobile_group_height": 100,
+            "group_link": "",
+            "open_new_window": false,
+            "gap": 16,
+            "spacing_choose_device": "desktop",
+            "desktop_padding_top": 0,
+            "desktop_padding_bottom": 0,
+            "desktop_padding_left": 0,
+            "desktop_padding_right": 0,
+            "mobile_padding_top": 0,
+            "mobile_padding_bottom": 0,
+            "mobile_padding_left": 0,
+            "mobile_padding_right": 0,
+            "show_border": false,
+            "show_border_mobile": false,
+            "color_tone": ""
+          },
+          "blocks": {
+            "heading_Bf4JHd": {
+              "type": "heading",
+              "name": "Heading",
+              "settings": {
+                "heading": "Dual-impeller and dual-filter structurePowerful air flow purifies an entire room in 1.6min",
+                "heading_tag": "h2",
+                "heading_size": "medium",
+                "desktop_font_size": 24,
+                "mobile_font_size": 16,
+                "line_height": 140,
+                "highlight_effect": "marker",
+                "text_transform": "none",
+                "spacing_choose_device": "mobile",
+                "desktop_padding_top": 0,
+                "desktop_padding_bottom": 0,
+                "desktop_padding_left": 0,
+                "desktop_padding_right": 0,
+                "mobile_padding_top": 0,
+                "mobile_padding_bottom": 0,
+                "mobile_padding_left": 0,
+                "mobile_padding_right": 0
+              },
+              "blocks": {}
+            },
+            "text_gDXELa": {
+              "type": "text",
+              "name": "Text",
+              "settings": {
+                "text": "<p>The innovative tower design with a single fan and dual impellers creates a balanced and powerful dual-airflow system, engineered for efficient energy use. Paired with a dual-filter setup, it delivers significantly enhanced purification performance.</p>",
+                "text_size": "medium",
+                "desktop_font_size": 14,
+                "mobile_font_size": 14,
+                "line_height": 140,
+                "highlight_effect": "underline",
+                "text_transform": "none",
+                "number_of_lines_shown": "none",
+                "read_more_label": "Read more",
+                "see_less_label": "See less",
+                "spacing_choose_device": "desktop",
+                "desktop_padding_top": 0,
+                "desktop_padding_bottom": 0,
+                "desktop_padding_left": 0,
+                "desktop_padding_right": 0,
+                "mobile_padding_top": 0,
+                "mobile_padding_bottom": 0,
+                "mobile_padding_left": 0,
+                "mobile_padding_right": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading_Bf4JHd",
+            "text_gDXELa"
+          ]
+        },
+        "items_list_mx8E7R": {
+          "type": "_items-list",
+          "name": "Items list",
+          "settings": {
+            "display_type_desktop": "grid",
+            "display_type_mobile": "grid",
+            "column_layout_desktop": 1,
+            "column_layout_tablet": 1,
+            "column_layout_mobile": "1",
+            "auto_play_time": 5,
+            "show_navigation_arrows": false,
+            "gap": 24,
+            "spacing_choose_device": "desktop",
+            "desktop_padding_top": 0,
+            "desktop_padding_bottom": 0,
+            "desktop_padding_left": 0,
+            "desktop_padding_right": 0,
+            "mobile_padding_top": 0,
+            "mobile_padding_bottom": 0,
+            "mobile_padding_left": 0,
+            "mobile_padding_right": 0,
+            "color_tone": ""
+          },
+          "blocks": {
+            "group_EAa3BP": {
+              "type": "_group",
+              "name": "col",
+              "settings": {
+                "desktop_direction": "col",
+                "mobile_direction": "col",
+                "desktop_vertical_alignment": "center",
+                "mobile_vertical_alignment": "center",
+                "desktop_horizontal_alignment": "left",
+                "mobile_horizontal_alignment": "left",
+                "width": "custom",
+                "desktop_group_width": 100,
+                "mobile_group_width": 100,
+                "height": "custom",
+                "desktop_group_height": 100,
+                "mobile_group_height": 100,
+                "group_link": "",
+                "open_new_window": false,
+                "gap": 0,
+                "spacing_choose_device": "desktop",
+                "desktop_padding_top": 0,
+                "desktop_padding_bottom": 0,
+                "desktop_padding_left": 0,
+                "desktop_padding_right": 0,
+                "mobile_padding_top": 0,
+                "mobile_padding_bottom": 0,
+                "mobile_padding_left": 0,
+                "mobile_padding_right": 0,
+                "show_border": false,
+                "show_border_mobile": false,
+                "color_tone": ""
+              },
+              "blocks": {
+                "counter_NyMJYr": {
+                  "type": "counter",
+                  "name": "Counter",
+                  "settings": {
+                    "counter": "1006.5m³/h",
+                    "duration": 2,
+                    "font_family": "heading",
+                    "font_size": "large",
+                    "desktop_font_size": 32,
+                    "mobile_font_size": 32,
+                    "line_height": 140,
+                    "spacing_choose_device": "desktop",
+                    "desktop_padding_top": 0,
+                    "desktop_padding_bottom": 0,
+                    "desktop_padding_left": 0,
+                    "desktop_padding_right": 0,
+                    "mobile_padding_top": 0,
+                    "mobile_padding_bottom": 0,
+                    "mobile_padding_left": 0,
+                    "mobile_padding_right": 0
+                  },
+                  "blocks": {}
+                },
+                "text_j3HJAg": {
+                  "type": "text",
+                  "name": "Text",
+                  "settings": {
+                    "text": "<p>particle CADR (measured value)</p>",
+                    "text_size": "medium",
+                    "desktop_font_size": 14,
+                    "mobile_font_size": 14,
+                    "line_height": 140,
+                    "highlight_effect": "underline",
+                    "text_transform": "none",
+                    "number_of_lines_shown": "none",
+                    "read_more_label": "Read more",
+                    "see_less_label": "See less",
+                    "spacing_choose_device": "desktop",
+                    "desktop_padding_top": 0,
+                    "desktop_padding_bottom": 0,
+                    "desktop_padding_left": 0,
+                    "desktop_padding_right": 0,
+                    "mobile_padding_top": 0,
+                    "mobile_padding_bottom": 0,
+                    "mobile_padding_left": 0,
+                    "mobile_padding_right": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "counter_NyMJYr",
+                "text_j3HJAg"
+              ]
+            },
+            "group_fC9xft": {
+              "type": "_group",
+              "name": "col",
+              "settings": {
+                "desktop_direction": "col",
+                "mobile_direction": "col",
+                "desktop_vertical_alignment": "center",
+                "mobile_vertical_alignment": "center",
+                "desktop_horizontal_alignment": "left",
+                "mobile_horizontal_alignment": "left",
+                "width": "custom",
+                "desktop_group_width": 100,
+                "mobile_group_width": 100,
+                "height": "custom",
+                "desktop_group_height": 100,
+                "mobile_group_height": 100,
+                "group_link": "",
+                "open_new_window": false,
+                "gap": 0,
+                "spacing_choose_device": "desktop",
+                "desktop_padding_top": 0,
+                "desktop_padding_bottom": 0,
+                "desktop_padding_left": 0,
+                "desktop_padding_right": 0,
+                "mobile_padding_top": 0,
+                "mobile_padding_bottom": 0,
+                "mobile_padding_left": 0,
+                "mobile_padding_right": 0,
+                "show_border": false,
+                "show_border_mobile": false,
+                "color_tone": ""
+              },
+              "blocks": {
+                "counter_tY6WTx": {
+                  "type": "counter",
+                  "name": "Counter",
+                  "settings": {
+                    "counter": "15000L",
+                    "duration": 2,
+                    "font_family": "heading",
+                    "font_size": "large",
+                    "desktop_font_size": 32,
+                    "mobile_font_size": 32,
+                    "line_height": 140,
+                    "spacing_choose_device": "desktop",
+                    "desktop_padding_top": 0,
+                    "desktop_padding_bottom": 0,
+                    "desktop_padding_left": 0,
+                    "desktop_padding_right": 0,
+                    "mobile_padding_top": 0,
+                    "mobile_padding_bottom": 0,
+                    "mobile_padding_left": 0,
+                    "mobile_padding_right": 0
+                  },
+                  "blocks": {}
+                },
+                "text_GYQfEr": {
+                  "type": "text",
+                  "name": "Text",
+                  "settings": {
+                    "text": "<p>clean air output per minute</p>",
+                    "text_size": "medium",
+                    "desktop_font_size": 14,
+                    "mobile_font_size": 14,
+                    "line_height": 140,
+                    "highlight_effect": "underline",
+                    "text_transform": "none",
+                    "number_of_lines_shown": "none",
+                    "read_more_label": "Read more",
+                    "see_less_label": "See less",
+                    "spacing_choose_device": "desktop",
+                    "desktop_padding_top": 0,
+                    "desktop_padding_bottom": 0,
+                    "desktop_padding_left": 0,
+                    "desktop_padding_right": 0,
+                    "mobile_padding_top": 0,
+                    "mobile_padding_bottom": 0,
+                    "mobile_padding_left": 0,
+                    "mobile_padding_right": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "counter_tY6WTx",
+                "text_GYQfEr"
+              ]
+            },
+            "group_qQqTUr": {
+              "type": "_group",
+              "name": "col",
+              "settings": {
+                "desktop_direction": "col",
+                "mobile_direction": "col",
+                "desktop_vertical_alignment": "center",
+                "mobile_vertical_alignment": "center",
+                "desktop_horizontal_alignment": "left",
+                "mobile_horizontal_alignment": "left",
+                "width": "custom",
+                "desktop_group_width": 100,
+                "mobile_group_width": 100,
+                "height": "custom",
+                "desktop_group_height": 100,
+                "mobile_group_height": 100,
+                "group_link": "",
+                "open_new_window": false,
+                "gap": 0,
+                "spacing_choose_device": "desktop",
+                "desktop_padding_top": 0,
+                "desktop_padding_bottom": 0,
+                "desktop_padding_left": 0,
+                "desktop_padding_right": 0,
+                "mobile_padding_top": 0,
+                "mobile_padding_bottom": 0,
+                "mobile_padding_left": 0,
+                "mobile_padding_right": 0,
+                "show_border": false,
+                "show_border_mobile": false,
+                "color_tone": ""
+              },
+              "blocks": {
+                "counter_RV4xh9": {
+                  "type": "counter",
+                  "name": "Counter",
+                  "settings": {
+                    "counter": "63-108m²",
+                    "duration": 2,
+                    "font_family": "heading",
+                    "font_size": "large",
+                    "desktop_font_size": 32,
+                    "mobile_font_size": 32,
+                    "line_height": 140,
+                    "spacing_choose_device": "desktop",
+                    "desktop_padding_top": 0,
+                    "desktop_padding_bottom": 0,
+                    "desktop_padding_left": 0,
+                    "desktop_padding_right": 0,
+                    "mobile_padding_top": 0,
+                    "mobile_padding_bottom": 0,
+                    "mobile_padding_left": 0,
+                    "mobile_padding_right": 0
+                  },
+                  "blocks": {}
+                },
+                "text_Xm47xB": {
+                  "type": "text",
+                  "name": "Text",
+                  "settings": {
+                    "text": "<p>effective coverage area</p>",
+                    "text_size": "medium",
+                    "desktop_font_size": 14,
+                    "mobile_font_size": 14,
+                    "line_height": 140,
+                    "highlight_effect": "underline",
+                    "text_transform": "none",
+                    "number_of_lines_shown": "none",
+                    "read_more_label": "Read more",
+                    "see_less_label": "See less",
+                    "spacing_choose_device": "desktop",
+                    "desktop_padding_top": 0,
+                    "desktop_padding_bottom": 0,
+                    "desktop_padding_left": 0,
+                    "desktop_padding_right": 0,
+                    "mobile_padding_top": 0,
+                    "mobile_padding_bottom": 0,
+                    "mobile_padding_left": 0,
+                    "mobile_padding_right": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "counter_RV4xh9",
+                "text_Xm47xB"
+              ]
+            }
+          },
+          "block_order": [
+            "group_EAa3BP",
+            "group_fC9xft",
+            "group_qQqTUr"
+          ]
+        }
+      },
+      "block_order": [
+        "group_xH8RDb",
+        "items_list_mx8E7R"
+      ]
+    }
+  },
+  "block_order": [
+    "group_N7DbDL"
+  ],
+  "match": {
+    "desktop_direction": "row"
+  }
+}

@@ -10,7 +10,7 @@ echo "== tests/update-e2e.mjs"
 if [ -f scripts/update/update.mjs ]; then
   node tests/update-e2e.mjs > /tmp/update-e2e.log 2>&1 && echo "theme update e2e: passed" || { tail -20 /tmp/update-e2e.log; rc=1; }
 else
-  echo "theme update e2e: SKIPPED (scripts/update not installed — see proposals/)"
+  echo "theme update e2e: SKIPPED (scripts/update not installed)"
 fi
 [ $rc -eq 0 ] && echo "ALL PASSED" || echo "SOME TESTS FAILED"
 exit $rc

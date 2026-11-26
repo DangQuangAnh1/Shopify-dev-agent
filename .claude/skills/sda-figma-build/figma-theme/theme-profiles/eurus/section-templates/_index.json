@@ -1,0 +1,80 @@
+{
+  "media-gallery": [
+    {
+      "slug": "card-grid",
+      "name": "Image/text/button card grid (any column mix)",
+      "source": "melubabadges, theme 178569576824",
+      "useWhen": "A grid of photo cards, each with optional overlaid title/text/button. For a caption in a separate frame BELOW the photo, set the block's enable_content_overlay: false.",
+      "varies": "settings.max_columns (real column count), settings.heading (blank unless Figma shows one above the grid); per block: image, title, text, button_label, button_link, content_position (top/bottom), number_of_columns (2 for a double-width tile). Set title/text/button colors to #ffffff only when the card sits on a photo or colored background; on a plain white card leave those 3 fields out. Always set title (schema default is the placeholder 'Media heading') and number_of_columns/number_of_row on every block.",
+      "file": "theme-profiles/eurus/section-templates/media-gallery/card-grid.json"
+    }
+  ],
+  "multicolumn": [
+    {
+      "slug": "icon-columns",
+      "name": "Icon + heading + text column row (any count)",
+      "source": "melubabadges, theme 178569576824",
+      "useWhen": "Any repeated icon + heading + text row, whatever the Figma layer is called.",
+      "varies": "column_layout_desktop (Tailwind string lg:w-1/N, confirmed lg:w-1/5 and lg:w-1/6), spacing_desktop, icon_size; per column: custom_icon (real exported SVG), title, text. For carded columns set secondary_background: \"column\".",
+      "file": "theme-profiles/eurus/section-templates/multicolumn/icon-columns.json"
+    }
+  ],
+  "flexible-area": [
+    {
+      "slug": "image-row",
+      "name": "Decorative equal-width image row (no item-group wrapper)",
+      "source": "melubabadges, theme 178569576824",
+      "useWhen": "A row of plain decorative image tiles with no card border. Image blocks go straight into block_order.",
+      "varies": "col_gap; per block: desktop_width (real options 16/20/25/30/50/66/70/75/80/83/100, pick the closest), image, image_ratio (only when the real box isn't square). mobile_width \"50\" is an ASSUMED default, never measured; flag it in the report.",
+      "file": "theme-profiles/eurus/section-templates/flexible-area/image-row.json"
+    },
+    {
+      "slug": "feature-card-grid",
+      "name": "Bordered feature-card grid (item-group wrapper)",
+      "source": "melubabadges, theme 178569576824",
+      "useWhen": "A uniform grid of bordered icon + title + text cards. container_type stays \"carousel\" with both sliders off (see notes.md §6 flexible-area).",
+      "varies": "item_group_1.settings.columns_desktop; per nested text-with-icon block: title, text, custom_icon. A trailing top-level button block may follow item_group_1 in block_order for a CTA below the grid.",
+      "file": "theme-profiles/eurus/section-templates/flexible-area/feature-card-grid.json"
+    }
+  ],
+  "product-tabs": [
+    {
+      "slug": "tabs",
+      "name": "N tabs, image + heading + text + button per tab",
+      "source": "melubabadges, theme 178569576824",
+      "useWhen": "Any tabbed switcher with one image/heading/text/button panel per tab, on any template (the admin name is \"Tabs\").",
+      "varies": "Per tab: heading (the tab-strip LABEL), headingcontent (the big heading inside the panel), subheading, text, button_label, button_link, image, image_alignment, text_alignment. Tabs the mockup doesn't open keep their real label but explicit empty strings for every other text field; flag them for merchant content.",
+      "file": "theme-profiles/eurus/section-templates/product-tabs/tabs.json"
+    }
+  ],
+  "logo-list": [
+    {
+      "slug": "logo-row",
+      "name": "Client/trust logo row",
+      "source": "melubabadges, theme 178569576824",
+      "useWhen": "A row of partner/press/trust logos. When the same heading and logo set repeats on several pages, configure it once and apply the identical JSON to each template.",
+      "varies": "columns_desktop (real logo count), background_color_light; per block: image_logo (the field id is image_logo, not image).",
+      "file": "theme-profiles/eurus/section-templates/logo-list/logo-row.json"
+    }
+  ],
+  "collage": [
+    {
+      "slug": "hero-with-products",
+      "name": "Full-width hero image + real product cards",
+      "source": "FC-188 homepage",
+      "useWhen": "A hero image with its own CTA plus product cards (collage also has collection and video block types). Also the pick for a >4-column image + caption grid; use image blocks only.",
+      "varies": "Hero image button label/colors (position from the real Img-group box gap); per product block: product (leave blank and flag when there's no confident real match; the product picker has no free-text fallback).",
+      "file": "theme-profiles/eurus/section-templates/collage/hero-with-products.json"
+    }
+  ],
+  "header": [
+    {
+      "slug": "header",
+      "name": "Shared header (sections/header-group.json, key header)",
+      "source": "real confirmed build",
+      "useWhen": "The site header. No mega-menu/dropdown blocks; adding any block other than sidebar_content changes how the nav is built (see notes.md §6 header).",
+      "varies": "menu (the store's real nav handle), logo_position, mobile_header_layout, sticky_header_type, select_motion, logo_width, logo_width_mobile, padding_top/bottom (+ _mobile), and every color field (from the theme's real light/dark tokens).",
+      "file": "theme-profiles/eurus/section-templates/header/header.json"
+    }
+  ]
+}

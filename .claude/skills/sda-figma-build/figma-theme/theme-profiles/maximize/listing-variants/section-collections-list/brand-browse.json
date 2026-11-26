@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "name": "Collection list: Brand & Browse",
+    "source_listing": "vast",
+    "source_template": "collection.bed-bedside-table-sets.json",
+    "fingerprint": "df97012c"
+  },
+  "type": "section-collections-list",
+  "settings": {
+    "section_width": "full-width-padded",
+    "desktop_direction": "row",
+    "mobile_direction": "col",
+    "background_media": "none",
+    "overlay_opacity": 20,
+    "padding_top": 48,
+    "padding_bottom": 48,
+    "gap": 40,
+    "show_section_divider": false,
+    "display_type": "brand_and_browse",
+    "color_tone": "color-store"
+  },
+  "blocks": {
+    "group_eiQBqi": {
+      "type": "_group",
+      "name": "Heading",
+      "settings": {
+        "desktop_direction": "col",
+        "mobile_direction": "col",
+        "desktop_vertical_alignment": "start",
+        "mobile_vertical_alignment": "start",
+        "desktop_horizontal_alignment": "left",
+        "mobile_horizontal_alignment": "center",
+        "width": "custom",
+        "desktop_group_width": 35,
+        "mobile_group_width": 100,
+        "height": "fit",
+        "desktop_group_height": 100,
+        "mobile_group_height": 100,
+        "background_media": "none",
+        "overlay_opacity": 20,
+        "group_link": "",
+        "open_new_window": false,
+        "gap": 0,
+        "spacing_choose_device": "mobile",
+        "desktop_padding_top": 0,
+        "desktop_padding_bottom": 0,
+        "desktop_padding_left": 0,
+        "desktop_padding_right": 0,
+        "mobile_padding_top": 0,
+        "mobile_padding_bottom": 8,
+        "mobile_padding_left": 0,
+        "mobile_padding_right": 0,
+        "show_border": false,
+        "show_border_mobile": false,
+        "color_tone": ""
+      },
+      "blocks": {
+        "subheading_LcXWqT": {
+          "type": "subheading",
+          "name": "Subheading",
+          "settings": {
+            "subheading": "Make Room For More",
+            "subheading_size": "medium",
+            "desktop_font_size": 16,
+            "mobile_font_size": 16,
+            "line_height": 140,
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "spacing_choose_device": "desktop",
+            "desktop_padding_top": 0,
+            "desktop_padding_bottom": 0,
+            "desktop_padding_left": 0,
+            "desktop_padding_right": 0,
+            "mobile_padding_top": 0,
+            "mobile_padding_bottom": 0,
+            "mobile_padding_left": 0,
+            "mobile_padding_right": 0
+          },
+          "blocks": {}
+        },
+        "heading_BJyVfY": {
+          "type": "heading",
+          "name": "Heading",
+          "settings": {
+            "heading": "Shop by Rooms",
+            "heading_tag": "h2",
+            "heading_size": "medium",
+            "desktop_font_size": 20,
+            "mobile_font_size": 16,
+            "line_height": 140,
+            "highlight_effect": "text-color-change",
+            "text_transform": "none",
+            "spacing_choose_device": "mobile",
+            "desktop_padding_top": 0,
+            "desktop_padding_bottom": 8,
+            "desktop_padding_left": 0,
+            "desktop_padding_right": 0,
+            "mobile_padding_top": 0,
+            "mobile_padding_bottom": 2,
+            "mobile_padding_left": 0,
+            "mobile_padding_right": 0
+          },
+          "blocks": {}
+        },
+        "text_mLKADT": {
+          "type": "text",
+          "name": "Text",
+          "settings": {
+            "text": "<p>Explore innovative designs crafted for your home’s needs.</p>",
+            "text_size": "medium",
+            "desktop_font_size": 14,
+            "mobile_font_size": 14,
+            "line_height": 140,
+            "highlight_effect": "underline",
+            "text_transform": "none",
+            "number_of_lines_shown": "none",
+            "read_more_label": "Read more",
+            "see_less_label": "See less",
+            "spacing_choose_device": "desktop",
+            "desktop_padding_top": 0,
+            "desktop_padding_bottom": 0,
+            "desktop_padding_left": 0,
+            "desktop_padding_right": 0,
+            "mobile_padding_top": 0,
+            "mobile_padding_bottom": 0,
+            "mobile_padding_left": 0,
+            "mobile_padding_right": 0
+          },
+          "blocks": {}
+        },
+        "button_3HdJz9": {
+          "type": "button",
+          "name": "Button",
+          "settings": {
+            "button_label": "Explore Rooms",
+            "button_link": "",
+            "open_new_window": false,
+            "button_size": "medium",
+            "button_style": "primary",
+            "spacing_choose_device": "mobile",
+            "desktop_padding_top": 26,
+            "desktop_padding_bottom": 0,
+            "desktop_padding_left": 0,
+            "desktop_padding_right": 0,
+            "mobile_padding_top": 16,
+            "mobile_padding_bottom": 0,
+            "mobile_padding_left": 1,
+            "mobile_padding_right": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "subheading_LcXWqT",
+        "heading_BJyVfY",
+        "text_mLKADT",
+        "button_3HdJz9"
+      ]
+    },
+    "collections_list_gAyFQM": {
+      "type": "collections-list",
+      "name": "Collections grid",
+      "settings": {
+        "collection_list": [],
+        "display_type_desktop": "carousel",
+        "display_type_mobile": "grid",
+        "column_layout_desktop": 3,
+        "column_layout_tablet": 2,
+        "column_layout_mobile": 2,
+        "auto_play_time": 0,
+        "show_navigation_arrows": true,
+        "height": "fit",
+        "gap": 8,
+        "spacing_choose_device": "desktop",
+        "desktop_padding_top": 0,
+        "desktop_padding_bottom": 0,
+        "desktop_padding_left": 0,
+        "desktop_padding_right": 0,
+        "mobile_padding_top": 0,
+        "mobile_padding_bottom": 0,
+        "mobile_padding_left": 0,
+        "mobile_padding_right": 0,
+        "color_tone": ""
+      },
+      "blocks": {
+        "collection-card": {
+          "type": "_collection-card",
+          "static": true,
+          "settings": {
+            "desktop_layout": "separate",
+            "desktop_content_position": "image_above",
+            "desktop_image_side": "left",
+            "desktop_overlay_position": "center",
+            "desktop_content_alignment": "center",
+            "mobile_layout": "separate",
+            "mobile_content_position": "image_above",
+            "mobile_image_side": "left",
+            "mobile_overlay_position": "center",
+            "mobile_content_alignment": "center",
+            "spacing_choose_device": "mobile",
+            "desktop_padding_top": 0,
+            "desktop_padding_bottom": 0,
+            "desktop_padding_left": 0,
+            "desktop_padding_right": 0,
+            "mobile_padding_top": 0,
+            "mobile_padding_bottom": 0,
+            "mobile_padding_left": 0,
+            "mobile_padding_right": 0,
+            "gap": 8,
+            "show_border": false,
+            "show_border_mobile": false,
+            "color_tone": ""
+          },
+          "blocks": {
+            "collection_title_VFjyHq": {
+              "type": "collection-title",
+              "name": "Collection title",
+              "settings": {
+                "enable_link": true,
+                "title_metafield": "",
+                "heading_tag": "h3",
+                "heading_size": "custom",
+                "desktop_font_size": 15,
+                "mobile_font_size": 14,
+                "line_height": 140,
+                "spacing_choose_device": "desktop",
+                "desktop_padding_top": 0,
+                "desktop_padding_bottom": 0,
+                "desktop_padding_left": 0,
+                "desktop_padding_right": 0,
+                "mobile_padding_top": 0,
+                "mobile_padding_bottom": 0,
+                "mobile_padding_left": 0,
+                "mobile_padding_right": 0,
+                "title_color_light": "rgba(0,0,0,0)",
+                "title_color_dark": "rgba(0,0,0,0)"
+              },
+              "blocks": {}
+            },
+            "collection-card-image": {
+              "type": "_collection-image",
+              "static": true,
+              "settings": {
+                "enable_link": true,
+                "image_metafield": "",
+                "image_ratio": "4/3",
+                "overlay_opacity": 0,
+                "show_secondary_image": false,
+                "secondary_image_source": "first_product_image",
+                "secondary_image_metafield": "",
+                "enable_link_secondary": true,
+                "secondary_image_link": "",
+                "gap": 4,
+                "spacing_choose_device": "desktop",
+                "desktop_padding_top": 0,
+                "desktop_padding_bottom": 0,
+                "desktop_padding_left": 0,
+                "desktop_padding_right": 0,
+                "mobile_padding_top": 0,
+                "mobile_padding_bottom": 0,
+                "mobile_padding_left": 0,
+                "mobile_padding_right": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "collection_title_VFjyHq"
+          ]
+        }
+      },
+      "block_order": []
+    }
+  },
+  "block_order": [
+    "group_eiQBqi",
+    "collections_list_gAyFQM"
+  ],
+  "match": {
+    "desktop_direction": "row"
+  }
+}

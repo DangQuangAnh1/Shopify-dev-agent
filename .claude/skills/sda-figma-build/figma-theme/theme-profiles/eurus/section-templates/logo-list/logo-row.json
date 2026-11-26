@@ -1,0 +1,23 @@
+{
+  "type": "logo-list",
+  "settings": {
+    "heading": "",
+    "highlight_type": "font_highlight",
+    "heading_alignment": "center",
+    "background_color_light": "",
+    "enable_carousel_on_desktop": false,
+    "columns_desktop": 8,
+    "spacing": 32
+  },
+  "blocks": {
+    "logo_1": {
+      "type": "logo",
+      "settings": {
+        "image_logo": "shopify://shop_images/<name>.png"
+      }
+    }
+  },
+  "block_order": [
+    "logo_1"
+  ]
+}

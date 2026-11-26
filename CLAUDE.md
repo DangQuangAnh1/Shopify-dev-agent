@@ -44,6 +44,8 @@ Talk to the operator in Vietnamese. PMS replies in Vietnamese (team language), u
 | Fix / change style, CSS, small Liquid, settings, metafields | this file + `.claude/commands/xu-ly.md` |
 | **Update theme to a new version** ("update theme lên bản mới nhất", "lên 10.4.1", "Theme old / Theme new") | skill **theme-update** (`.claude/skills/theme-update/SKILL.md`, scripts in `scripts/update/`) |
 | **Questions / how-to from the customer** (no change asked, often "Access: no") | "Customer questions" below |
+| **Dev task**: build / change a section or page from Figma, new section / metafield / metaobject feature; task of a `dev.projects` prefix | `/xu-ly-dev` (skill **sda-dev-task**, `.claude/skills/sda-core/SKILL.md`) |
+| **Custom app / checkout extension / Shopify Functions** | `/xu-ly-dev` → plan for BA only (skill **sda-app-plan**), no app deploy |
 
 ## Language
 Answer in the language of the request: an English request gets English answers (ready for CS to send to the

@@ -1,0 +1,71 @@
+{
+  "_comment": "Maximize Figma variables -> theme setting ids, read by scripts/figma/resolve-color-tones.js. The Figma files keep colors in variable collections: '1 · Store colors (preset)' holds store/<role>/<light|dark> and tone/<tone>/<role>/<light|dark>; '3 · Color tone' switches a node between the four tones. Variable names follow the theme's own role names closely, so the map is a role-rename table plus a few globals, not one alias per label. A variable whose role isn't here is reported as 'unmapped', never guessed: add it once confirmed against config/settings_schema.json. A role mapped to null is known to have no theme setting (reported under 'noSetting', not 'unmapped').",
+  "roles": {
+    "background": "background",
+    "background_gradient": "background_gradient",
+    "heading": "heading",
+    "text": "text",
+    "border": "line_and_border",
+    "accent": "accent",
+    "button": "button",
+    "button_label": "button_text",
+    "button_hover": "button_hover",
+    "button_label_hover": "button_text_hover",
+    "button_secondary": "secondary_button",
+    "button_secondary_label": "secondary_button_text",
+    "button_secondary_hover": "secondary_button_hover",
+    "button_secondary_label_hover": "secondary_button_text_hover",
+    "button_link": "link_button",
+    "button_link_hover": "link_button_hover",
+    "chip": "chip",
+    "chip_label": "chip_text",
+    "overlay_background": "image_overlay"
+  },
+  "storePrefix": "sc_",
+  "tones": {
+    "subtle": "subtle",
+    "bold": "bold",
+    "over-image": "over_image"
+  },
+  "toneRolesWithoutSetting": {
+    "over_image": ["background", "background_gradient"]
+  },
+  "globals": {
+    "price": { "light": "price", "dark": "price_dark" },
+    "sale_price": { "light": "sale_price", "dark": "sale_price_dark" },
+    "color_ratings": { "light": "color_ratings", "dark": "color_ratings_dark" },
+    "color_error_message": { "light": "color_error_message", "dark": "color_error_message_dark" },
+    "color_warning_message": { "light": "color_warning_message", "dark": "color_warning_message_dark" },
+    "color_success_message": { "light": "color_success_message", "dark": "color_success_message_dark" },
+    "color_background_success": { "light": "color_background_success", "dark": "color_background_success_dark" },
+    "color_in_stock": { "light": "color_in_stock", "dark": "dark_color_in_stock" },
+    "color_low_stock": { "light": "color_low_stock", "dark": "dark_color_low_stock" },
+    "color_out_of_stock": { "light": "color_out_of_stock", "dark": "dark_color_out_of_stock" },
+    "color_out_of_stock_continue_selling_message": {
+      "light": "color_out_of_stock_continue_selling_message",
+      "dark": "dark_color_out_of_stock_continue_selling_message"
+    },
+    "color_pre_order_message": { "light": "color_pre_order_message", "dark": "dark_color_pre_order_message" },
+    "sale_label_background": null
+  },
+  "toneModes": {
+    "store colors": "color-store",
+    "subtle": "color-tone-subtle",
+    "bold": "color-tone-bold",
+    "over image": "color-tone-over-image"
+  },
+  "typography": {
+    "heading": { "setting": "heading_scale", "modes": { "s": "small", "m": "medium", "l": "large", "xl": "extra-large" } },
+    "body": { "setting": "body_scale", "modes": "digits" },
+    "menu": { "setting": "menu_text_size", "modes": { "s": "small", "m": "medium", "l": "large" } },
+    "button": { "setting": "button_text_size", "modes": { "s": "small", "m": "medium", "l": "large" } }
+  },
+  "sectionWidth": {
+    "full width": "full-width",
+    "page width": "page-width",
+    "full width padded": "full-width-padded"
+  },
+  "defaults": {
+    "store_colors": "maximize_set_1"
+  }
+}

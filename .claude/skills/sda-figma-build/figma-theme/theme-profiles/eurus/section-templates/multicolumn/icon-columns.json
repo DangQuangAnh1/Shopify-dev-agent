@@ -1,0 +1,42 @@
+{
+  "type": "multicolumn",
+  "settings": {
+    "title": "",
+    "highlight_type": "underline",
+    "heading_tag": "h2",
+    "heading_alignment": "center",
+    "secondary_background": "none",
+    "border_column": "none",
+    "column_content_alignment": "center",
+    "icon_position": "above",
+    "icon_size": 45,
+    "enable_desktop_slider": false,
+    "swiper_on_mobile": false,
+    "enable_arrow_mobile": false,
+    "auto_play": false,
+    "column_layout_desktop": "lg:w-1/5",
+    "spacing_desktop": 20,
+    "full_width": false,
+    "padding_full_width": false,
+    "show_section_divider": false,
+    "column_layout_mobile": "w-full",
+    "spacing_mobile": 16,
+    "full_width_mobile": false,
+    "show_section_divider_mobile": false
+  },
+  "blocks": {
+    "column_1": {
+      "type": "column",
+      "settings": {
+        "icon": "another_icon",
+        "custom_icon": "<real exported SVG>",
+        "title": "",
+        "highlight_type": "underline",
+        "text": "<p></p>"
+      }
+    }
+  },
+  "block_order": [
+    "column_1"
+  ]
+}

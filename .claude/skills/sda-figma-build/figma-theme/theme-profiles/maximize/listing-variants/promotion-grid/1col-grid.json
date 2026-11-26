@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "name": "1col-grid",
+    "source_listing": "swift",
+    "source_template": "page.auto-maintenance.json",
+    "fingerprint": "c33c10da"
+  },
+  "type": "promotion-grid",
+  "settings": {
+    "heading": "",
+    "heading_size": "medium",
+    "heading_tag": "h2",
+    "heading_alignment": "left",
+    "highlight_effect": "underline",
+    "text_transform": "none",
+    "max_columns": 1,
+    "spacing": 8,
+    "height_desktop": 350,
+    "swipe_on_mobile": false,
+    "min_columns_mobile": "1",
+    "spacing_mobile": 4,
+    "height_mobile": 350,
+    "section_width": "full-width-padded",
+    "padding_top": 0,
+    "padding_bottom": 0,
+    "show_section_divider": false,
+    "color_tone": "color-store"
+  },
+  "blocks": {
+    "promotion_W6fyD4": {
+      "type": "promotion",
+      "settings": {
+        "high_priority_image": false,
+        "image_link": "",
+        "open_new_window": false,
+        "video_url": "",
+        "video_alt_text": "",
+        "show_sound_control": false,
+        "enable_video_autoplay": false,
+        "enable_content_overlay": true,
+        "content_position": "center",
+        "overlay_opacity": 40,
+        "number_of_columns": 1,
+        "number_of_row": 1,
+        "icon": "none",
+        "another_icon": "",
+        "icon_size": 45,
+        "sub_title": "",
+        "title": "Professional Auto Maintenance",
+        "title_size": "large",
+        "text": "<p>Keep your vehicle performing at its best with expert service, quality parts, and certified technicians.</p>",
+        "text_size": "large",
+        "highlight_effect": "underline",
+        "text_transform": "none",
+        "button_label": "Book Service",
+        "button_link": "",
+        "open_new_window_button": false,
+        "show_button_style": "primary",
+        "text_align": "center",
+        "media_position": "top",
+        "line_1": "",
+        "line_1_size": "small",
+        "line_2": "",
+        "line_2_size": "small",
+        "line_3": "",
+        "line_3_size": "medium",
+        "sale_label_position": "top-right",
+        "sale_label_style": "square",
+        "sale_label_background_color": "#014ea8",
+        "sale_label_color": "#ffffff",
+        "color_tone": ""
+      }
+    }
+  },
+  "block_order": [
+    "promotion_W6fyD4"
+  ],
+  "match": {
+    "max_columns": 1
+  }
+}

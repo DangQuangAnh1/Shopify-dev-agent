@@ -3,7 +3,7 @@
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 pass=0; fail=0
-[ -f "$ROOT/scripts/guard-browser.mjs" ] || { echo "guard-browser: SKIPPED (scripts/guard-browser.mjs not installed — see proposals/)"; exit 0; }
+[ -f "$ROOT/scripts/guard-browser.mjs" ] || { echo "guard-browser: SKIPPED (scripts/guard-browser.mjs not installed)"; exit 0; }
 expect() { # block|allow url
   node -e 'process.stdout.write(JSON.stringify({tool_name:"mcp__claude-in-chrome__navigate",tool_input:{url:process.argv[1],tabId:1}}))' "$2" \
     | node "$ROOT/scripts/guard-browser.mjs" 2>/dev/null; code=$?

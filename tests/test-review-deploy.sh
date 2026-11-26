@@ -3,7 +3,7 @@
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 for f in review-pack.mjs deploy-approved.sh; do
-  [ -f "$ROOT/scripts/$f" ] || { echo "review/deploy: SKIPPED (scripts/$f not installed — see proposals/)"; exit 0; }
+  [ -f "$ROOT/scripts/$f" ] || { echo "review/deploy: SKIPPED (scripts/$f not installed)"; exit 0; }
 done
 TMP="$(mktemp -d)"; APPR="$ROOT/state/approvals"; KEY="TESTDEPLOY-9999_7"
 trap 'rm -rf "$TMP" "$APPR/$KEY.json" "$APPR/$KEY.json.used"' EXIT

@@ -1,0 +1,5 @@
+{
+  "_comment": "How Maximize renders its ONE shared padding_top/padding_bottom on mobile: calc(padding_top * var(--mobile-padding-ratio)), --mobile-padding-ratio: 0.5 (snippets/css-variables.liquid). Confirmed in 61 of 62 sections that use section.settings.padding_top (theme 1.9.0); utility-bar applies it unscaled. shopify/apply-section.js uses this to write a mobile-only Figma frame's padding as px / ratio.",
+  "sharedFieldMobileRatio": 0.5,
+  "exceptSections": ["utility-bar"]
+}

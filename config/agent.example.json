@@ -24,5 +24,13 @@
   "humanFallback": {
     "default": "Trần Hữu Kiên",
     "byProject": {}
-  }
+  },
+  "dev": {
+    "projects": [],
+    "push": { "maxFiles": 10, "maxLines": 300, "cumulative": true },
+    "postToPms": false,
+    "pushToLive": false,
+    "requireApprovalForLarge": true
+  },
+  "learnings": { "repoPath": "knowledge" }
 }

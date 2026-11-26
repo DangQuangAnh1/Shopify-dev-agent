@@ -1,0 +1,25 @@
+{
+  "type": "product-tabs",
+  "settings": {
+    "heading": ""
+  },
+  "blocks": {
+    "tab_1": {
+      "type": "tab",
+      "settings": {
+        "heading": "",
+        "subheading": "",
+        "headingcontent": "",
+        "text": "<p></p>",
+        "button_label": "",
+        "button_link": "",
+        "image": "shopify://shop_images/<name>.png",
+        "image_alignment": "left",
+        "text_alignment": "left"
+      }
+    }
+  },
+  "block_order": [
+    "tab_1"
+  ]
+}

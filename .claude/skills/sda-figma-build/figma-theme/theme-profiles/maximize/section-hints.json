@@ -1,0 +1,27 @@
+{
+  "_about": "Read by scripts/figma/match-section-names.js. `aliases`: a normalized Figma layer/component name that maps to a section no admin name settles. `hints`: for a matched section type, another section to consider and the visible sign that decides it. Each entry is confirmed in a real build (see notes.md); add new ones here, not in notes.md.",
+  "aliases": {
+    "collection list showcase": "section-collections-list",
+    "collection list brand": "section-collections-list",
+    "collection list custom stat counter": "section-collections-list",
+    "collection group": "section-items-list",
+    "statcounter custom group": "section-items-list"
+  },
+  "hints": {
+    "collection-list": [
+      { "consider": "section-collections-list", "when": "cards carry a title + item count + several images (showcase) or a brand card with sub-links — admin names \"Collection list\" / \"Collections list\" differ by one letter" }
+    ],
+    "section-collections-list": [
+      { "consider": "collection-list", "when": "plain collection cards with one image each" }
+    ],
+    "section-items-list": [
+      { "consider": "media-with-text", "when": "a two-column text + image layout — section-items-list's top level only takes image / video / _items-list" }
+    ],
+    "promotional-collections": [
+      { "consider": "featured-collections", "when": "a product row with no heading — promotional-collections always renders its heading wrapper" }
+    ],
+    "custom-liquid": [
+      { "consider": null, "when": "only if the frame really is custom code; otherwise ask" }
+    ]
+  }
+}

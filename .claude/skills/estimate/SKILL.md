@@ -98,6 +98,17 @@ Ranges: take the LOW end unless there is a concrete reason, and write the reason
 | Cause unknown, several pages / app involved / intermittent | 1h investigation |
 | Cannot reproduce | no ET — ask for device, browser, steps |
 
+**Dev tasks** (`/xu-ly-dev`; agent time incl. self-check, verify, review, handoff)
+| Work | ET |
+|---|---|
+| Section from Figma, layout matches an existing section (settings + CSS) | 1–1.5h |
+| New section from Figma, static content (desktop + mobile) | 2–3h |
+| New section from Figma reading data (collection, metaobject list) | 3–4h |
+| Whole page from Figma | split per section from the rows above, + 0.5h for the template |
+| Metaobject definition + section showing it (≤ 5 entries by the agent) | 2–3h |
+| Custom app / checkout extension / Function | no ET row — plan for BA (sda-app-plan) estimates per part |
+Add-on: Figma frame with no mobile design → +0.25h (mobile layout proposed, marked in the reply).
+
 **Theme update** (skill theme-update): 1h + 0.25h per customization kept + 0.25h per conflict.
 
 **Out of scope** (checkout, prices, orders, discounts, app backends…): no ET — `- Ngoài phạm vi AI: …`.

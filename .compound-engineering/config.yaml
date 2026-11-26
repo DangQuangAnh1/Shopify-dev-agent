@@ -1,0 +1,5 @@
+# Compound Engineering config for the Shopify dev agent.
+# Learnings store: <docs_root>/solutions/ -> knowledge/solutions/ (kho kinh nghiệm, clone from x-gitlab).
+docs_root: knowledge
+# Never send code to another model or vendor for review.
+cross_model_review_mode: off

@@ -1,0 +1,153 @@
+{
+  "media-with-text": [
+    {
+      "slug": "banner-custom",
+      "name": "Banner-custom",
+      "source": "maximize/collection.air-purifiers-tech.json",
+      "match": {
+        "desktop_direction": "row"
+      },
+      "file": "theme-profiles/maximize/listing-variants/media-with-text/banner-custom.json"
+    },
+    {
+      "slug": "image-with-text",
+      "name": "Image with text",
+      "source": "swift/page.featured-product.json",
+      "match": {
+        "desktop_direction": "col"
+      },
+      "file": "theme-profiles/maximize/listing-variants/media-with-text/image-with-text.json"
+    }
+  ],
+  "section-collections-list": [
+    {
+      "slug": "showcase",
+      "name": "Collection list: Showcase",
+      "source": "maximize/index.json",
+      "match": {
+        "desktop_direction": "col"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-collections-list/showcase.json"
+    },
+    {
+      "slug": "brand",
+      "name": "Collection list: Brand",
+      "source": "maximize/index.json",
+      "match": {
+        "desktop_direction": "row"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-collections-list/brand.json"
+    },
+    {
+      "slug": "brand-browse",
+      "name": "Collection list: Brand & Browse",
+      "source": "vast/collection.bed-bedside-table-sets.json",
+      "match": {
+        "desktop_direction": "row"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-collections-list/brand-browse.json"
+    }
+  ],
+  "section-items-list": [
+    {
+      "slug": "columns",
+      "name": "Columns",
+      "source": "maximize/collection.air-purifiers-tech.json",
+      "match": {
+        "desktop_direction": "vertical",
+        "sub_shape": "icon-badge"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-items-list/columns.json"
+    },
+    {
+      "slug": "stats-counter",
+      "name": "Stats counter",
+      "source": "maximize/collection.air-purifiers-tech.json",
+      "match": {
+        "desktop_direction": "vertical",
+        "sub_shape": "text-content"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-items-list/stats-counter.json"
+    },
+    {
+      "slug": "stats-counter-2",
+      "name": "Stats counter",
+      "source": "maximize/collection.tvs-tech.json",
+      "match": {
+        "desktop_direction": "vertical",
+        "sub_shape": "generic"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-items-list/stats-counter-2.json"
+    },
+    {
+      "slug": "collection-group",
+      "name": "Collection-group",
+      "source": "maximize/index.json",
+      "match": {
+        "desktop_direction": "horizontal",
+        "sub_shape": "banner"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-items-list/collection-group.json"
+    },
+    {
+      "slug": "text-columns",
+      "name": "Text Columns",
+      "source": "maximize/product.headphones-earbuds.json",
+      "match": {
+        "desktop_direction": "vertical",
+        "sub_shape": "group"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-items-list/text-columns.json"
+    },
+    {
+      "slug": "services-packages",
+      "name": "Services Packages",
+      "source": "swift/collection.bundle-packages.json",
+      "match": {
+        "desktop_direction": "vertical",
+        "sub_shape": "banner"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-items-list/services-packages.json"
+    },
+    {
+      "slug": "stats-counter-3",
+      "name": "Stats counter",
+      "source": "swift/page.featured-product.json",
+      "match": {
+        "desktop_direction": "horizontal",
+        "sub_shape": "text-content"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-items-list/stats-counter-3.json"
+    },
+    {
+      "slug": "collection-group-2",
+      "name": "Collection-group",
+      "source": "swift/product.car-light-product.json",
+      "match": {
+        "desktop_direction": "vertical",
+        "sub_shape": "collection-card"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-items-list/collection-group-2.json"
+    },
+    {
+      "slug": "collection-group-3",
+      "name": "Collection-group",
+      "source": "various/collection.advanced-filter.json",
+      "match": {
+        "desktop_direction": "horizontal",
+        "sub_shape": "group"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-items-list/collection-group-3.json"
+    },
+    {
+      "slug": "collection-group-4",
+      "name": "Collection-group",
+      "source": "various/collection.bundle-save.json",
+      "match": {
+        "desktop_direction": "horizontal",
+        "sub_shape": "generic"
+      },
+      "file": "theme-profiles/maximize/listing-variants/section-items-list/collection-group-4.json"
+    }
+  ]
+}

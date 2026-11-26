@@ -1,0 +1,40 @@
+{
+  "_about": "Read by scripts/figma/match-section-names.js. `aliases`: a normalized Figma layer name that maps to a section no admin name resembles. `hints`: for a matched section type, another section to consider and the visible sign that decides it. Each entry is confirmed in a real build; add new ones here, not in notes.md.",
+  "aliases": {
+    "menu": "mobile-navigation",
+    "customer review app": "@app"
+  },
+  "hints": {
+    "image-with-text": [
+      { "consider": "collage", "when": "full-bleed photo with heading/text drawn ON TOP of it — image-with-text always renders its image as a separate side/top column" }
+    ],
+    "testimonials": [
+      { "consider": "testimonials-with-card", "when": "arrows AND a \"1 / N\" counter (only testimonials-with-card renders the counter; it needs ≥3 blocks)" },
+      { "consider": "testimonials-with-card", "when": "a large photo above each review card (only testimonials-with-card has a per-block cards_image); on mobile the counter/arrows never show, so a scrollbar-only mobile design can still be testimonials-with-card" }
+    ],
+    "testimonials-with-card": [
+      { "consider": "testimonials", "when": "arrows only, no \"1 / N\" counter" }
+    ],
+    "video": [
+      { "consider": "promotion-banner", "when": "cover photo with overlaid heading/text/button — video has no text or button fields" }
+    ],
+    "product-attribute-table": [
+      { "consider": "multicolumn", "when": "plain icon + label + description cards with no product-to-product comparison (product-attribute-table is a multi-product comparison grid)" }
+    ],
+    "text-column-with-image": [
+      { "consider": "collage", "when": "more than 4 equal image + caption columns (text-column-with-image caps at 4)" }
+    ],
+    "flow": [
+      { "consider": null, "when": "only if flow's product/collection/media blocks fit the content — a list of named items usually doesn't" }
+    ],
+    "menu-drawer": [
+      { "consider": "mobile-navigation", "when": "the mobile menu drawer — menu-drawer only renders on desktop with enable_drawer_menu" }
+    ],
+    "footer": [
+      { "consider": "newsletter", "when": "a newsletter with a FILLED button above the footer — footer's email_footer block is an underline + arrow input; add a separate newsletter section before footer in footer-group" }
+    ],
+    "collage": [
+      { "consider": null, "when": "collage also has product / collection / video blocks — a hero image + product cards fits here" }
+    ]
+  }
+}

@@ -1,0 +1,134 @@
+diff --git aa/.claude/hooks/guard-shopify.sh bb/.claude/hooks/guard-shopify.sh
+index 8b56d93..26ea7d3 100644
+--- aa/.claude/hooks/guard-shopify.sh
++++ bb/.claude/hooks/guard-shopify.sh
+@@ -29,6 +29,11 @@ if printf '%s' "$norm" | grep -Eqi '(^|[^a-z0-9_-])theme[ :]+(push|duplicate|sha
+   block "chỉ push qua 'bash scripts/theme-push.sh <store> <theme_id> <work_dir> [files]' và tạo copy qua 'bash scripts/theme-copy.sh'."
+ fi
+ 
++# Dev agent: app code lives only on the dev app + dev store — never deploy / release / push app config.
++if printf '%s' "$norm" | grep -Eqi '(^|[^a-z0-9_-])app[ :]+(deploy|release)([^a-z0-9_-]|$)|(^|[^a-z0-9_-])app[ :]+config[ :]+push([^a-z0-9_-]|$)'; then
++  block "shopify app deploy/release/config push bị cấm (agent chỉ code trên app dev, người deploy)."
++fi
++
+ # SAFE-05: không đọc credential
+ if printf '%s' "$norm" | grep -Eqi 'shopify-cli-kit|\.config/shopify|Preferences/shopify|Login Data|User Data|/Cookies|(^|[ /=])\.env([ ;|&>)]|$)'; then
+   block "không được đọc credential/cookie/.env (SAFE-05)."
+@@ -36,7 +41,7 @@ fi
+ 
+ # Không cho sửa rào chắn qua shell (Edit/Write đã bị deny trong settings.json).
+ # Chỉ chặn khi file được bảo vệ là đích của lệnh ghi/xoá; chạy script (kể cả kèm 2>&1) vẫn được.
+-protected='(\.claude/(hooks|settings)|scripts/(theme-[a-z]+\.sh|lib/)|config/agent\.json)'
++protected='(\.claude/(hooks|settings)|scripts/(theme-[a-z]+\.sh|lib/)|config/agent\.json|\.claude/skills/sda-core/scripts/(dev-guard|classify|config|lib/root)\.mjs)'
+ writers='(rm|mv|cp|sed -i|chmod|tee|truncate|dd|git (checkout|restore)|Set-Content|Remove-Item|Move-Item|Copy-Item|Out-File|Add-Content|Clear-Content)'
+ if printf '%s' "$norm" | grep -Eqi "(^|[ ;|&(])${writers} [^;|&]*${protected}|>>? ?[^ ;|&]*${protected}"; then
+   block "không được sửa/xoá hook, settings, config/agent.json hoặc scripts/theme-*.sh."
+diff --git aa/.claude/settings.json bb/.claude/settings.json
+index ab587f1..70d4aab 100644
+--- aa/.claude/settings.json
++++ bb/.claude/settings.json
+@@ -24,11 +24,36 @@
+       "Bash(node scripts/update/migrate-data.mjs:*)",
+       "Bash(node scripts/update/vendor-diff.mjs:*)",
+       "Bash(node scripts/update/review-pdf.mjs:*)",
+-      "Bash(bash scripts/drive-download.sh:*)"
++      "Bash(bash scripts/drive-download.sh:*)",
++      "Bash(shopify theme check:*)",
++      "Bash(node .claude/skills/sda-core/scripts/config.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/classify.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/dev-guard.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/sync-live.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/handoff.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/console-check.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/testcase-xlsx.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/learnings-init.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/learnings-check.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/learnings-search.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/eval-check.mjs:*)",
++      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/figma/*:*)",
++      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/storefront/*:*)",
++      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/shopify/*:*)",
++      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/validate/*:*)",
++      "Bash(git -C knowledge:*)"
+     ],
+     "ask": [],
+     "deny": [
+       "Edit(/scripts/**)",
++      "Edit(/.claude/skills/sda-core/scripts/dev-guard.mjs)",
++      "Edit(/.claude/skills/sda-core/scripts/classify.mjs)",
++      "Edit(/.claude/skills/sda-core/scripts/config.mjs)",
++      "Edit(/.claude/skills/sda-core/scripts/lib/root.mjs)",
++      "Bash(shopify app deploy:*)",
++      "Bash(shopify app release:*)",
++      "Bash(shopify app config push:*)",
++      "Bash(git -C knowledge push:*)",
+       "Read(~/AppData/Roaming/rclone/**)",
+       "Bash(shopify theme publish:*)",
+       "Bash(shopify theme delete:*)",
+diff --git aa/scripts/pms-watch.mjs bb/scripts/pms-watch.mjs
+index dc95af4..6cb16df 100644
+--- aa/scripts/pms-watch.mjs
++++ bb/scripts/pms-watch.mjs
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env node
+ // PMS watcher — no AI, no tokens. Polls "Assigned To Me" of the agent account and starts a
+ // Claude Code session only when there is work:
+-//   - new / reopened [Request]            → claude -p "/xu-ly <task> #<n>"
++//   - new / reopened [Request]            → claude -p "/xu-ly <task> #<n>"  (task of a dev.projects prefix → /xu-ly-dev)
+ //   - status Deploy + a human replied after the agent's review comment ("Mã review: <code>")
+ //                                          → writes state/approvals/<TASK>_<n>.json, then claude -p "/deploy <task> #<n>"
+ //   - status Review code                   → waiting for the reviewer, skipped
+@@ -13,7 +13,7 @@
+ // Limits: config/agent.json (see scripts/config.mjs). Stop dispatching without killing the watcher: create state/STOP.
+ import { chromium } from 'playwright';
+ import { spawn, spawnSync } from 'node:child_process';
+-import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, readdirSync, realpathSync } from 'node:fs';
++import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+ import { join, dirname } from 'node:path';
+ import { homedir, tmpdir } from 'node:os';
+ import { fileURLToPath } from 'node:url';
+@@ -56,12 +56,22 @@ const cfg = {
+     '"Bash(node scripts/update/update.mjs:*)"', '"Bash(node scripts/update/finalize.mjs:*)"', '"Bash(node scripts/update/push.mjs:*)"',
+     '"Bash(node scripts/update/review.mjs:*)"', '"Bash(node scripts/update/review-pdf.mjs:*)"', '"Bash(node scripts/update/validate.mjs:*)"', '"Bash(node scripts/update/check-carryover.mjs:*)"',
+     '"Bash(node scripts/update/migrate-data.mjs:*)"', '"Bash(node scripts/update/vendor-diff.mjs:*)"', '"Bash(shopify theme check:*)"',
++    // dev agent (/xu-ly-dev, docs/sda-conventions.md)
++    '"Bash(node .claude/skills/sda-core/scripts/config.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/classify.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/dev-guard.mjs:*)"',
++    '"Bash(node .claude/skills/sda-core/scripts/sync-live.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/handoff.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/console-check.mjs:*)"',
++    '"Bash(node .claude/skills/sda-core/scripts/testcase-xlsx.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/learnings-check.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/learnings-search.mjs:*)"',
++    '"Bash(node .claude/skills/sda-core/scripts/learnings-init.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/eval-check.mjs:*)"',
++    '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/figma/*:*)"', '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/storefront/*:*)"',
++    '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/shopify/*:*)"', '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/validate/*:*)"',
+     'Skill', 'Agent', 'Artifact',
+     // official theme docs for customer questions (CLAUDE.md "Customer questions")
+     'WebFetch(domain:support.omnithemes.com)', 'WebFetch(domain:help.shopify.com)',
+   ],
+ };
+ const AGENT = config.pms.agentAccountName;
++// Dev tasks (Shopify Dev Agent): task-key prefixes listed in config dev.projects → /xu-ly-dev.
++const DEV_PREFIXES = config.dev?.projects || [];
++const isDevTask = (task) => DEV_PREFIXES.some((p) => task.toLowerCase().startsWith(`${p.toLowerCase()}-`));
+ 
+ const log = (msg) => {
+   const line = `${new Date().toISOString()} ${msg}`;
+@@ -409,7 +419,8 @@ function dispatch(job) {
+   mkdirSync(jobDir, { recursive: true });
+   // Full request + replies, fresh for this run (the PMS page collapses replies).
+   if (job.context) writeFileSync(join(jobDir, 'pms-thread.md'), job.context + '\n');
+-  const prompt = `/${job.kind === 'deploy' ? 'deploy' : 'xu-ly'} ${url} #${job.num}`
++  const cmd = job.kind === 'deploy' ? 'deploy' : isDevTask(job.task) ? 'xu-ly-dev' : 'xu-ly';
++  const prompt = `/${cmd} ${url} #${job.num}`
+     + (job.context ? ` — full thread: jobs/${job.task}-${job.num}/pms-thread.md` : '');
+   const out = join(jobDir, 'claude.log');
+   appendFileSync(out, `\n===== ${new Date().toISOString()} ${prompt}\n`);
+@@ -515,6 +526,11 @@ async function scan(page) {
+       continue;
+     }
+     if (t.done) continue;
++    // Dev task in the pilot (dev.postToPms false): the agent only drafts the reply, so PMS never shows it as done —
++    // a finished handoff (or drafted question/plan) for this request means "done, waiting for the dev to post",
++    // until something new happens on PMS after it (an answer, a reopen) — then the request runs again.
++    const handoff = join(ROOT, 'jobs', `${task}-${t.num}`, 'handoff.md');
++    if (isDevTask(task) && !config.dev?.postToPms && existsSync(handoff) && statSync(handoff).mtimeMs > t.lastActivity + 59_999) continue;
+     queue.push({ ...base, kind: 'task' }); // new request, or Reopen with the reviewer's comments
+   }
+   // Doing → Reopen → Deploy → Todo → other statuses; inside a status: Priority BS 10 → 0, then oldest request first.

@@ -1,0 +1,35 @@
+{
+  "type": "media-gallery",
+  "settings": {
+    "heading": "",
+    "max_columns": 3,
+    "min_columns_mobile": "2",
+    "swiper_on_mobile": false
+  },
+  "blocks": {
+    "block_1": {
+      "type": "media",
+      "settings": {
+        "image": "shopify://shop_images/<name>.png",
+        "image_link": "/collections/<handle-or-#>",
+        "enable_content_overlay": true,
+        "content_position": "top",
+        "number_of_columns": 1,
+        "number_of_row": 1,
+        "title": "",
+        "text": "<p></p>",
+        "text_align": "left",
+        "title_color": "#ffffff",
+        "text_color": "#ffffff",
+        "button_label": "",
+        "button_link": "",
+        "show_button_style": "secondary",
+        "color_button_secondary": "#ffffff",
+        "secondary_button_text": "#ffffff"
+      }
+    }
+  },
+  "block_order": [
+    "block_1"
+  ]
+}

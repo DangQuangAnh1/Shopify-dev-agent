@@ -1,0 +1,57 @@
+{
+  "type": "collage",
+  "settings": {
+    "heading": "",
+    "subheading": "",
+    "text": "<p></p>",
+    "show_rating": true,
+    "max_columns": 2,
+    "min_columns_mobile": "2"
+  },
+  "blocks": {
+    "image_1": {
+      "type": "image",
+      "settings": {
+        "image": "shopify://shop_images/<name>.png",
+        "number_of_columns": 2,
+        "number_of_row": 1,
+        "title": "",
+        "text": "<p></p>",
+        "button_label": "<real CTA>",
+        "button_link": "",
+        "show_button_style": "primary",
+        "text_align": "center",
+        "content_position": "bottom",
+        "color_button": "<real hex if button isn't dark-token colored>",
+        "color_text_button": "<matching text hex>"
+      }
+    },
+    "product_1": {
+      "type": "product",
+      "settings": {
+        "product": "",
+        "show_quickview": false,
+        "info_alignment": "left",
+        "desktop_size": "large",
+        "number_of_columns": 1,
+        "number_of_row": 1
+      }
+    },
+    "product_2": {
+      "type": "product",
+      "settings": {
+        "product": "",
+        "show_quickview": false,
+        "info_alignment": "left",
+        "desktop_size": "large",
+        "number_of_columns": 1,
+        "number_of_row": 1
+      }
+    }
+  },
+  "block_order": [
+    "image_1",
+    "product_1",
+    "product_2"
+  ]
+}

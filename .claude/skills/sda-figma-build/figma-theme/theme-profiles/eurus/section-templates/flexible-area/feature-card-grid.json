@@ -1,0 +1,41 @@
+{
+  "type": "flexible-area",
+  "settings": {
+    "heading": "",
+    "subheading": "",
+    "text": "<p></p>"
+  },
+  "blocks": {
+    "item_group_1": {
+      "type": "item-group",
+      "settings": {
+        "container_type": "carousel",
+        "content_position": "center",
+        "edges_type": "rounded_corners",
+        "border_column": "full_border",
+        "enable_desktop_slider": false,
+        "swiper_on_mobile": false,
+        "columns_desktop": 5
+      },
+      "blocks": {
+        "twi_1": {
+          "type": "text-with-icon",
+          "settings": {
+            "icon": "another_icon",
+            "icon_position": "above",
+            "custom_icon": "<real exported SVG>",
+            "icon_size": 32,
+            "title": "",
+            "text": ""
+          }
+        }
+      },
+      "block_order": [
+        "twi_1"
+      ]
+    }
+  },
+  "block_order": [
+    "item_group_1"
+  ]
+}

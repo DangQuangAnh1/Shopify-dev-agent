@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "name": "Bundle & Packages",
+    "source_listing": "swift",
+    "source_template": "collection.bundle-packages.json",
+    "fingerprint": "45a7e212"
+  },
+  "type": "promotion-spotlight",
+  "settings": {
+    "image_overlay_opacity": 0,
+    "show_border": false,
+    "desktop_layout": "horizontal",
+    "content_alignment": "center",
+    "content_position": "left",
+    "spacing_col": 40,
+    "spacing_row": 32,
+    "content_alignment_mobile": "center",
+    "spacing_row_mobile": 20,
+    "section_width": "full-width-padded",
+    "padding_top": 64,
+    "padding_bottom": 0,
+    "show_section_divider": false,
+    "color_tone": "color-store"
+  },
+  "blocks": {
+    "text_JEFkEH": {
+      "type": "text",
+      "settings": {
+        "heading": "Sale 45% Off",
+        "heading_size": "medium",
+        "heading_tag": "h2",
+        "highlight_effect": "underline",
+        "text_transform": "none",
+        "text": "<p>Center Caps, Mounted & Balanced, Free Freight Shipping. </p>",
+        "text_size": "medium",
+        "coupon_code": "",
+        "coupon_color": "rgba(0,0,0,0)",
+        "coupon_background": "rgba(0,0,0,0)",
+        "coupon_color_dark": "rgba(0,0,0,0)",
+        "coupon_background_dark": "rgba(0,0,0,0)"
+      }
+    }
+  },
+  "block_order": [
+    "text_JEFkEH"
+  ],
+  "match": {}
+}

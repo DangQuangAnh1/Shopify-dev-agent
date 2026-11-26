@@ -1,0 +1,87 @@
+{
+  "heading": {
+    "desktopFormula": "heading_size * heading_base_size * 0.0036",
+    "mobileRatio": 0.6,
+    "rootPx": 16,
+    "appliesTo": "A section's own single, top-level heading/title field (its main <h1>/<h2>-equivalent) — e.g. a section's `heading`, `title`, or a non-standard-named equivalent like main-collection-banner's `size_title`. NEVER use this for a field that lives on a BLOCK type representing one repeated card/column in a list — see `titleBlock` below."
+  },
+  "text": {
+    "desktopFormula": "text_size * text_base_size * 0.0014",
+    "mobileRatio": 0.9,
+    "rootPx": 16,
+    "appliesTo": "A section's own body/paragraph text field, or a block's body/paragraph field — never a block's own title/heading field even if it sits right next to a text field on the same block (that title field uses `titleBlock`, not this)."
+  },
+  "titleBlock": {
+    "desktopFormula": "heading_size * heading_base_size * 0.0018",
+    "mobileRatio": 0.8,
+    "rootPx": 16,
+    "appliesTo": "The TITLE field on a block type that represents ONE repeated card/column in a list (icon+title+text cards, image+title+text cards, etc.) — e.g. `title` or `heading_size`-controlled text on product-highlight's `columns`, multicolumn's `column`, text-column-with-image's `column`, image-with-text's `columns`. This is a DIFFERENT, independently-confirmed formula from `heading` above (roughly half the desktop constant, 0.8 mobile ratio instead of 0.6) — confirmed by reading each section's own real .liquid render code, not derived from `heading` by assumption.",
+    "confirmedSections": {
+      "product-highlight": { "blockType": "columns", "field": "heading_size" },
+      "multicolumn": { "blockType": "column", "field": "heading_size" },
+      "text-column-with-image": { "blockType": "column", "field": "heading_size" },
+      "image-with-text": { "blockType": "columns", "field": "heading_size" }
+    },
+    "defaultForUnconfirmedRepeatedCardBlocks": "If you encounter a NEW section with a repeated icon/image + title + text card block type not listed in confirmedSections above, treat THIS formula (not the top-level `heading` formula) as the strong prior to check first via grep — this pattern has now been independently confirmed identical across 4 unrelated section files, so a 5th match is far more likely than a coincidence. Only fall back to the generic `heading` formula for this kind of field if you've actually read the block's own render code and confirmed it really does use the standard constant."
+  },
+  "sectionOverrides": {
+    "slideshow": {
+      "heading": {
+        "blockTypes": {
+          "slide": { "mobileRatio": 0.5 },
+          "slide_text": { "mobileRatio": 0.5 },
+          "three_fold": { "mobileRatio": 0.5 }
+        }
+      }
+    },
+    "slideshow-vertical": {
+      "heading": {
+        "blockTypes": {
+          "image_overlay": { "mobileRatio": 0.5 },
+          "slide_text": { "mobileRatio": 0.5 }
+        }
+      }
+    },
+    "collection-list-banner": {
+      "heading": {
+        "blockTypes": {
+          "slide": { "mobileRatio": 0.5 }
+        }
+      }
+    },
+    "promotion-banner": {
+      "heading": {
+        "blockTypes": {
+          "image_banner": { "mobileRatio": 0.5 }
+        }
+      }
+    },
+    "side-bar": {
+      "heading": {
+        "blockTypes": {
+          "product": { "mobileRatio": 0.7 },
+          "promotion-banner": { "mobileRatio": 0.7 }
+        }
+      }
+    },
+    "featured-collection": {
+      "heading": {
+        "blockTypes": {
+          "collection": { "mobileRatio": 0.7 }
+        }
+      }
+    },
+    "event-calendar": {
+      "heading": {
+        "blockTypes": {
+          "event": {
+            "desktopFormula": "heading_size * heading_base_size * 0.00252",
+            "mobileRatio": 0.7
+          }
+        }
+      }
+    }
+  },
+  "note": "These `sectionOverrides` entries are all genuine variants of the `heading` formula (same desktop constant, a different mobile ratio) — real per-instance measurement showed these specific block types compress differently on mobile than the sitewide default. Do NOT add a repeated-card title-block field here — those belong under `titleBlock.confirmedSections` above instead, they are not a `heading` variant at all, they are a structurally different formula. This split exists precisely because conflating the two categories in one flat override list is what caused a real confirmed bug (see notes.md) — a repeated-card title field silently fell back to the `heading` default because its section wasn't in the override list yet, producing a plausible-looking but wrong value nobody caught for 5 separate build sessions.",
+  "verifiedAgainst": "empirical render test, 2 base values (100%, 110%), desktop+mobile — see theme-profiles/eurus/notes.md. Every entry above (both `sectionOverrides` and `titleBlock.confirmedSections`) confirmed by reading the real liquid render logic directly (never guessed) — the original 7 `sectionOverrides` entries across 8 real pulled theme copies (aquellie, icestamp-de, jbeautytr, kizchann, lillian-rose-6847, spirulina-nl, tbygd9-ee, valencona), 100% consistent per entry; the `titleBlock` category and its 4 `confirmedSections` entries confirmed during FC-223 by grepping each section's own .liquid file directly. Still-open, not-yet-individually-mapped call sites of snippets/promotion-image.liquid (collage.liquid, collection-list-carousel.liquid, header-block-item.liquid) likely share the `heading` formula's mobileRatio 0.7 pattern (per side-bar/featured-collection) but haven't been confirmed field-by-field yet — check before trusting."
+}
