@@ -185,3 +185,4 @@ Vì vậy tài khoản Shopify dùng cho agent nên là collaborator chỉ có q
 - `drive-upload.sh` báo "rclone not installed" / lỗi auth: bước 7 (`rclone config reconnect gdrive:` khi token hết hạn).
 - `shopify theme list` báo lỗi auth: chạy lại tay để đăng nhập.
 - Storefront khoá mật khẩu: shot.mjs nhận `--password`.
+# Shopify-dev-agent
