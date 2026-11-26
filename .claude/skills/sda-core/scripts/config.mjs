@@ -31,7 +31,11 @@ let base = {};
 const supportConfig = join(ROOT, 'scripts', 'config.mjs');
 if (existsSync(supportConfig)) base = (await import(pathToFileURL(supportConfig).href)).config;
 else { try { base = JSON.parse(readFileSync(join(ROOT, 'config', 'agent.json'), 'utf8')); } catch { /* defaults only */ } }
-export const config = merge(SDA_DEFAULTS, base);
+// Project mode (project.local.json, written by project.mjs setup): lessons go straight into the MAIN agent's store.
+let projectLocal = {};
+try { projectLocal = JSON.parse(readFileSync(join(ROOT, 'project.local.json'), 'utf8')); } catch { /* not in project mode */ }
+export const config = merge(merge(SDA_DEFAULTS, base),
+  projectLocal.learningsRepoPath ? { learnings: { repoPath: projectLocal.learningsRepoPath } } : {});
 
 export const get = (key) => key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), config);
 

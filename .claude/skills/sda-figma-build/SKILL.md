@@ -54,6 +54,9 @@ Run everything from the agent root, one command per Bash call. Every script that
   Figma → leave the default and list it as a guess, never invent copy.
 
 ## 3. Push to the dev theme (only path)
+**Project mode** (sda-core "Project mode"): no push at all — edit `<project>/…` in place, then
+`project.mjs preview jobs/<JOB> --content dev|live` + `shopify theme dev` and check on `http://127.0.0.1:<port>` in step 4.
+
 `node .claude/skills/sda-core/scripts/dev-guard.mjs <store> <dev_id> jobs/<JOB>` → `bash scripts/push-guard.sh <store> <dev_id> jobs/<JOB>/work`
 → `bash scripts/theme-push.sh <store> <dev_id> jobs/<JOB>/work` → `git -C jobs/<JOB>/work commit -qam "pushed rN"`.
 dev-guard exit 7 / 8 / 6 → stop and follow its message (sda-dev-task). Never `live-push.sh`, never `--allow-live`.

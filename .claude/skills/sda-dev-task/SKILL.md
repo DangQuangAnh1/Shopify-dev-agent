@@ -47,6 +47,9 @@ Branch on `level`:
 A re-run of the same job with an approval file → continue at step 4 with the approved plan; scope = plan.md.
 
 ## 4. Dev theme + sync (B6)
+**Project mode** (`project.local.json` exists — sda-core "Project mode"): skip this step's theme/pull/sync; run
+`node .claude/skills/sda-core/scripts/project.mjs start jobs/<JOB>` and work in the project folder.
+
 - Theme: the dev/unpublished theme the task names. None named → `bash scripts/theme-copy.sh <store> <live_id> jobs/<JOB>`
   makes a draft copy of live (that copy IS the dev theme; record its id in `task.md`). Never work on the live theme.
 - Pull: `bash scripts/theme-pull.sh <store> <live_id> jobs/<JOB>/live` (read-only snapshot), then
@@ -56,6 +59,10 @@ A re-run of the same job with an approval file → continue at step 4 with the a
 - Re-classify with the real files: `node .claude/skills/sda-core/scripts/classify.mjs … --work jobs/<JOB>/work` (it may raise the level → back to step 3).
 
 ## 5. Build + self-check (B7–B10)
+**Project mode:** edit the project files in place; instead of the push line below run
+`project.mjs guard jobs/<JOB>` after each round; self-check on BOTH `project.mjs preview … --content dev` and `--content live`
+(via `shopify theme dev`, URLs `http://127.0.0.1:9292|9293`); `fix.diff` = `project.mjs diff jobs/<JOB>`.
+
 - `figma-build` → skill **sda-figma-build** (Figma via `.claude/skills/sda-figma-build/figma-theme/`, cached in `figma/`).
 - `custom-feature` → skill **shopify** (Liquid / schema reference; `search_docs` queries without store or customer data)
   + `theme-customize` conventions; CLAUDE.md "Fix principles" (setting → custom css → … → new file; no CSS comments).

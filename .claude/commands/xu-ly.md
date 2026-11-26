@@ -29,6 +29,8 @@ No extra steps. Note the start time. Log every step to `jobs/<TASK>-<CMT>/timeli
   read the earlier [Request] comments of the same day + their replies: they give the theme AND the context.
 - Still can't act (see CLAUDE.md "Questions via PMS") → ask via PMS, step 4. Never wait for the operator.
 - Several points → split 1, 2, 3… No change needed (question/estimate) → go to step 4.
+- **Project mode** (`project.local.json` at the agent root: the agent sits inside a theme project repo) → every request
+  follows `.claude/commands/xu-ly-dev.md` (no theme push, no commit; skill sda-core "Project mode").
 - **Dev task** (task key prefix in `dev.projects` — `node .claude/skills/sda-core/scripts/config.mjs dev.projects` — or the request is a Figma
   build / new section / metafield-metaobject feature / custom app, checkout, Functions) → don't continue here:
   follow `.claude/commands/xu-ly-dev.md` (skill sda-dev-task) from its step 1.

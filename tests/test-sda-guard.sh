@@ -28,6 +28,37 @@ blocked "sed -i s/a/b/ .claude/skills/sda-core/scripts/lib/root.mjs"
 allowed "node .claude/skills/sda-core/scripts/dev-guard.mjs st 222 jobs/X-1"
 allowed "node .claude/skills/sda-core/scripts/classify.mjs jobs/X-1 --store s --type figma-build --level nho --files a"
 
+blocked "echo {} > project.local.json"
+allowed "git commit -m x"   # outside project mode the support flow may commit its own work dirs
+
+# Project mode: project.local.json at the agent root (CLAUDE_PROJECT_DIR)
+PD="$(mktemp -d)"; echo '{}' > "$PD/project.local.json"
+runp() { node -e 'process.stdout.write(JSON.stringify({tool_input:{command:process.argv[1]}}))' "$1" | CLAUDE_PROJECT_DIR="$PD" bash "$H" >/dev/null 2>&1; }
+pblocked() { runp "$1" && bad "project mode should block: $1" || ok; }
+pallowed() { runp "$1" && ok || bad "project mode should allow: $1"; }
+pblocked "git push"
+pblocked "git -C .. push origin P62-16"
+pblocked "git commit -am fix"
+pblocked "git -C /home/u/p62 commit -m fix"
+pblocked "git stash"
+pblocked "git checkout -- sections/hero.liquid"
+pblocked "git -C .. reset --hard"
+pblocked "git -C .. switch -c P62-17"
+pblocked "bash scripts/theme-push.sh st 222 jobs/T-1/work"
+pblocked "bash scripts/live-push.sh st 111 jobs/T-1/work"
+pblocked "bash scripts/theme-copy.sh st 111 jobs/T-1"
+pblocked "node scripts/ref-theme.mjs --theme eurus"
+pallowed "git status"
+pallowed "git -C .. diff"
+pallowed "git -C .. log --oneline -5"
+pallowed "git -C jobs/T-1/content-live/work status"
+pallowed "git -C /home/u/main/knowledge commit -m learn"
+pallowed "shopify theme dev --store st --path jobs/T-1/preview-live --port 9293"
+pallowed "node .claude/skills/sda-core/scripts/project.mjs preview jobs/T-1 --content live"
+pallowed "node .claude/skills/sda-core/scripts/agent-sync.mjs to-main"
+pallowed "bash scripts/theme-pull.sh st 111 jobs/T-1/content-live"
+rm -rf "$PD"
+
 S="$ROOT/.claude/settings.json"
 for rule in 'Edit(/.claude/skills/sda-core/scripts/dev-guard.mjs)' 'Bash(shopify app deploy:*)' 'Bash(git -C knowledge push:*)'; do
   node -e 'const s=JSON.parse(require("fs").readFileSync(process.argv[1]));process.exit(s.permissions.deny.includes(process.argv[2])?0:1)' "$S" "$rule" && ok || bad "settings deny $rule"

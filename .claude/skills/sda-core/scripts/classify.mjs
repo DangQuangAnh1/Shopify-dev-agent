@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Mechanical level floors for a dev task. The model proposes type + level; this script can only RAISE it.
 //   node .claude/skills/sda-core/scripts/classify.mjs <job_dir> --store <store> --type <figma-build|custom-feature|custom-app|support>
-//        --level <nho|vua|lon|can-ba|chua-ro> --files <f1,f2,…> [--lines N] [--work <job>/work]
+//        --level <nho|vua|lon|can-ba|chua-ro> --files <f1,f2,…> [--lines N] [--work <job>/work] (project mode: changes vs the project at task start, automatic)
 //        [--known <lesson path>]… [--missing "<what is missing>"] [--reason "<model's reason>"]
 // Writes <job_dir>/classify.json, prints a one-line summary. Exit: 0 ok · 2 usage · 3 tried to lower the level.
 // Rules (docs/shopify-dev-agent-plan.md 3.2, sda-classify skill):
@@ -9,12 +9,12 @@
 //   file carrying 1 active customization → ≥ vua, ≥ 2 → ≥ lon · over dev.push limits → ≥ lon
 //   known lesson at the place being edited → +1 level · --missing → chua-ro (stop and ask)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.mjs';
 
 import { ROOT } from './lib/root.mjs';
+import { changes } from './lib/baseline.mjs';
 export const ORDER = ['nho', 'vua', 'lon', 'can-ba'];
 export const LEVELS = [...ORDER, 'chua-ro'];
 export const TYPES = ['figma-build', 'custom-feature', 'custom-app', 'support'];
@@ -50,17 +50,10 @@ export function customizationsByFile(md) {
   return Object.fromEntries(Object.entries(out).map(([f, s]) => [f, [...s].sort()]));
 }
 
-function workStats(work) {
-  const git = (...a) => execFileSync('git', ['-C', work, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const root = git('rev-list', '--max-parents=0', 'HEAD').trim().split('\n').pop();
-  const files = new Set(); let lines = 0;
-  for (const l of git('diff', '--numstat', root).trim().split('\n').filter(Boolean)) {
-    const [a, d, f] = l.split('\t'); files.add(f); lines += (a === '-' ? 0 : +a) + (d === '-' ? 0 : +d);
-  }
-  for (const f of git('ls-files', '--others', '--exclude-standard').trim().split('\n').filter(Boolean)) {
-    files.add(f); lines += readFileSync(join(work, f), 'utf8').split('\n').length;
-  }
-  return { files: [...files], lines };
+function workStats(job, work) {
+  // Project mode (job/project.json): vs the project at task start; otherwise vs the pull (first commit of work).
+  const c = existsSync(join(job, 'project.json')) ? changes({ job }) : changes({ work });
+  return { files: [...c.files.keys()], lines: [...c.files.values()].reduce((a, b) => a + b, 0) };
 }
 
 export function classify({ store, type, level, files = [], lines = 0, known = [], missing = '', storesDir, limits }) {
@@ -108,8 +101,8 @@ function main() {
   if (!LEVELS.includes(opt.level)) usage(`--level must be one of ${LEVELS.join('|')}`);
   let files = (opt.files || '').split(',').map((s) => s.trim()).filter(Boolean);
   let lines = +(opt.lines || 0);
-  if (opt.work) {
-    const s = workStats(opt.work);
+  if (opt.work || existsSync(join(job, 'project.json'))) {
+    const s = workStats(job, opt.work);
     files = [...new Set([...files, ...s.files])];
     lines = Math.max(lines, s.lines);
   }

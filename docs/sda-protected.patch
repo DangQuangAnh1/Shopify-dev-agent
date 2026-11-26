@@ -1,8 +1,8 @@
 diff --git aa/.claude/hooks/guard-shopify.sh bb/.claude/hooks/guard-shopify.sh
-index 8b56d93..26ea7d3 100644
+index 8b56d93..3608d5c 100644
 --- aa/.claude/hooks/guard-shopify.sh
 +++ bb/.claude/hooks/guard-shopify.sh
-@@ -29,6 +29,11 @@ if printf '%s' "$norm" | grep -Eqi '(^|[^a-z0-9_-])theme[ :]+(push|duplicate|sha
+@@ -29,6 +29,27 @@ if printf '%s' "$norm" | grep -Eqi '(^|[^a-z0-9_-])theme[ :]+(push|duplicate|sha
    block "chỉ push qua 'bash scripts/theme-push.sh <store> <theme_id> <work_dir> [files]' và tạo copy qua 'bash scripts/theme-copy.sh'."
  fi
  
@@ -11,23 +11,39 @@ index 8b56d93..26ea7d3 100644
 +  block "shopify app deploy/release/config push bị cấm (agent chỉ code trên app dev, người deploy)."
 +fi
 +
++# Project mode (project.local.json at the agent root, written by project.mjs setup): the agent edits a theme project
++# in place. No git push, no commit or history change in any repo except its own jobs/ and knowledge stores,
++# no theme push of any kind (preview only through `shopify theme dev`).
++if [ -f "${CLAUDE_PROJECT_DIR:-.}/project.local.json" ]; then
++  if printf '%s' "$norm" | grep -Eqi '(^|[^a-z0-9_-])git( -[cC] [^ ]+)* push([^a-z0-9_-]|$)'; then
++    block "project mode: git push bị cấm (Ánh tự commit và push)."
++  fi
++  if printf '%s' "$norm" | grep -Eqi '(^|[^a-z0-9_-])git( -[cC] [^ ]+)* (commit|reset|checkout|restore|switch|stash|clean|rebase|merge|cherry-pick|revert|am|pull|tag|branch -[dDmMfc])([^a-z0-9_-]|$)' \
++     && ! printf '%s' "$norm" | grep -Eqi '(^|[^a-z0-9_-])git -C [^ ]*(jobs/|knowledge)[^ ]* '; then
++    block "project mode: không commit / đổi nhánh / reset / stash trong project (chỉ sửa file, Ánh tự commit)."
++  fi
++  if printf '%s' "$norm" | grep -Eqi 'scripts/(theme-push|theme-copy|live-push|deploy-approved)\.sh|scripts/ref-theme\.mjs|scripts/update/push\.mjs'; then
++    block "project mode: không push theme; xem trước bằng project.mjs preview + shopify theme dev."
++  fi
++fi
++
  # SAFE-05: không đọc credential
  if printf '%s' "$norm" | grep -Eqi 'shopify-cli-kit|\.config/shopify|Preferences/shopify|Login Data|User Data|/Cookies|(^|[ /=])\.env([ ;|&>)]|$)'; then
    block "không được đọc credential/cookie/.env (SAFE-05)."
-@@ -36,7 +41,7 @@ fi
+@@ -36,7 +57,7 @@ fi
  
  # Không cho sửa rào chắn qua shell (Edit/Write đã bị deny trong settings.json).
  # Chỉ chặn khi file được bảo vệ là đích của lệnh ghi/xoá; chạy script (kể cả kèm 2>&1) vẫn được.
 -protected='(\.claude/(hooks|settings)|scripts/(theme-[a-z]+\.sh|lib/)|config/agent\.json)'
-+protected='(\.claude/(hooks|settings)|scripts/(theme-[a-z]+\.sh|lib/)|config/agent\.json|\.claude/skills/sda-core/scripts/(dev-guard|classify|config|lib/root)\.mjs)'
++protected='(\.claude/(hooks|settings)|scripts/(theme-[a-z]+\.sh|lib/)|config/agent\.json|\.claude/skills/sda-core/scripts/(dev-guard|classify|config|lib/(root|limits|baseline))\.mjs|project\.local\.json)'
  writers='(rm|mv|cp|sed -i|chmod|tee|truncate|dd|git (checkout|restore)|Set-Content|Remove-Item|Move-Item|Copy-Item|Out-File|Add-Content|Clear-Content)'
  if printf '%s' "$norm" | grep -Eqi "(^|[ ;|&(])${writers} [^;|&]*${protected}|>>? ?[^ ;|&]*${protected}"; then
    block "không được sửa/xoá hook, settings, config/agent.json hoặc scripts/theme-*.sh."
 diff --git aa/.claude/settings.json bb/.claude/settings.json
-index ab587f1..70d4aab 100644
+index ab587f1..0de8e0f 100644
 --- aa/.claude/settings.json
 +++ bb/.claude/settings.json
-@@ -24,11 +24,36 @@
+@@ -24,11 +24,42 @@
        "Bash(node scripts/update/migrate-data.mjs:*)",
        "Bash(node scripts/update/vendor-diff.mjs:*)",
        "Bash(node scripts/update/review-pdf.mjs:*)",
@@ -45,6 +61,9 @@ index ab587f1..70d4aab 100644
 +      "Bash(node .claude/skills/sda-core/scripts/learnings-check.mjs:*)",
 +      "Bash(node .claude/skills/sda-core/scripts/learnings-search.mjs:*)",
 +      "Bash(node .claude/skills/sda-core/scripts/eval-check.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/project.mjs:*)",
++      "Bash(node .claude/skills/sda-core/scripts/agent-sync.mjs:*)",
++      "Bash(shopify theme dev:*)",
 +      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/figma/*:*)",
 +      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/storefront/*:*)",
 +      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/shopify/*:*)",
@@ -58,6 +77,9 @@ index ab587f1..70d4aab 100644
 +      "Edit(/.claude/skills/sda-core/scripts/classify.mjs)",
 +      "Edit(/.claude/skills/sda-core/scripts/config.mjs)",
 +      "Edit(/.claude/skills/sda-core/scripts/lib/root.mjs)",
++      "Edit(/.claude/skills/sda-core/scripts/lib/limits.mjs)",
++      "Edit(/.claude/skills/sda-core/scripts/lib/baseline.mjs)",
++      "Edit(/project.local.json)",
 +      "Bash(shopify app deploy:*)",
 +      "Bash(shopify app release:*)",
 +      "Bash(shopify app config push:*)",
@@ -66,7 +88,7 @@ index ab587f1..70d4aab 100644
        "Bash(shopify theme publish:*)",
        "Bash(shopify theme delete:*)",
 diff --git aa/scripts/pms-watch.mjs bb/scripts/pms-watch.mjs
-index dc95af4..6cb16df 100644
+index dc95af4..85e4f70 100644
 --- aa/scripts/pms-watch.mjs
 +++ bb/scripts/pms-watch.mjs
 @@ -1,7 +1,7 @@
@@ -95,7 +117,7 @@ index dc95af4..6cb16df 100644
 +    '"Bash(node .claude/skills/sda-core/scripts/config.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/classify.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/dev-guard.mjs:*)"',
 +    '"Bash(node .claude/skills/sda-core/scripts/sync-live.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/handoff.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/console-check.mjs:*)"',
 +    '"Bash(node .claude/skills/sda-core/scripts/testcase-xlsx.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/learnings-check.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/learnings-search.mjs:*)"',
-+    '"Bash(node .claude/skills/sda-core/scripts/learnings-init.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/eval-check.mjs:*)"',
++    '"Bash(node .claude/skills/sda-core/scripts/learnings-init.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/eval-check.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/project.mjs:*)"',
 +    '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/figma/*:*)"', '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/storefront/*:*)"',
 +    '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/shopify/*:*)"', '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/validate/*:*)"',
      'Skill', 'Agent', 'Artifact',

@@ -45,6 +45,7 @@ Talk to the operator in Vietnamese. PMS replies in Vietnamese (team language), u
 | **Update theme to a new version** ("update theme lên bản mới nhất", "lên 10.4.1", "Theme old / Theme new") | skill **theme-update** (`.claude/skills/theme-update/SKILL.md`, scripts in `scripts/update/`) |
 | **Questions / how-to from the customer** (no change asked, often "Access: no") | "Customer questions" below |
 | **Dev task**: build / change a section or page from Figma, new section / metafield / metaobject feature; task of a `dev.projects` prefix | `/xu-ly-dev` (skill **sda-dev-task**, `.claude/skills/sda-core/SKILL.md`) |
+| **Project mode** (`project.local.json` exists: agent cloned inside a theme project repo) — any request. Agent folder inside a theme repo but no `project.local.json` yet → first run: setup + `theme-guide.md`, ask Ánh for the dev theme (skill **sda-core** "Project mode") | `/xu-ly-dev`, edit the project in place, no push / commit (skill **sda-core** "Project mode") |
 | **Custom app / checkout extension / Shopify Functions** | `/xu-ly-dev` → plan for BA only (skill **sda-app-plan**), no app deploy |
 
 ## Language

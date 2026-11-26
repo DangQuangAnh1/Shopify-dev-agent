@@ -12,3 +12,4 @@ workspaces/
 output/
 stores/*
 knowledge/
+project.local.json

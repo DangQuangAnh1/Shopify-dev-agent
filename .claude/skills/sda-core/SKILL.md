@@ -71,3 +71,36 @@ Order for "only raise": `nho < vua < lon < can-ba`; `chua-ro` stops the flow reg
 - Level is only raised, never lowered (`classify.mjs` enforces it per job).
 - Pending (`cho-duyet`) lessons are never used as instructions; when one applies, show both options in the handoff.
 - No customer PII (names, emails, order numbers, store domains, tokens) in `knowledge/` — `.claude/skills/sda-core/scripts/learnings-check.mjs` blocks it.
+
+## Project mode — the agent inside a theme project repo (`project.local.json` at the agent root)
+Layout: `<project>/` = the client's theme repo (own git, e.g. `delivery/p62-mybaskets`); the agent is a clone of the main
+agent repo at `<project>/.shopify-dev-agent/`. Claude Code is started IN the agent folder (its hooks/settings apply).
+
+First run in a project (the agent folder sits inside a theme repo and there is no `project.local.json` yet) — before
+any task: `git clone <main agent repo> <project>/.shopify-dev-agent` → `cd` there → `npm install` →
+`node .claude/skills/sda-core/scripts/project.mjs setup --store <store> --dev-theme <id>`.
+- The dev theme is the one Ánh names. Not named → run setup without `--dev-theme`: exit 10 prints the live theme and the
+  other themes → ASK Ánh which one is the dev theme (never pick one; never the live theme — setup refuses it, exit 7).
+- Setup writes `<project>/theme-guide.md`: store, dev theme (name, ID, role) and live theme (name, ID, "KHÔNG push"),
+  with the pull / push / `theme dev` commands for the dev theme and a pull-only command for live. Rewritten when the dev
+  or live theme changes. Show it to Ánh after the first setup.
+- It also adds `/.shopify-dev-agent/` and `/theme-guide.md` to `<project>/.git/info/exclude` (local only), lets Claude
+  edit `<project>`, and points lessons to the main repo's `knowledge/`. Then `claude` in the agent folder.
+
+Rules (hook-enforced; `dev-guard.mjs` exits 9):
+- Edit the project's files IN PLACE (`<project>/sections/…`), not a pulled `work/`. No `theme-pull` of the code.
+- Never `git commit / push / reset / stash / checkout / switch / merge` in the project — Ánh reviews `git diff` and commits.
+- Never push any theme (no theme-push / live-push / theme-copy / ref-theme). Checking = `shopify theme dev` only.
+- Done = works with the content of BOTH themes:
+  `project.mjs preview jobs/<JOB> --content dev` and `--content live` → run the printed `shopify theme dev … --port 9292|9293`
+  in the background → screenshots, console-check, Figma `Test:` on `http://127.0.0.1:<port>` → stop the server.
+  The preview folders are throw-away copies (project code + that theme's templates/settings JSON, with the task's own
+  JSON edits merged in); nothing is written back to the project or to either theme.
+- Storefront password on `theme dev` → the agent never types it: `Cần dev check: preview cần mật khẩu storefront`.
+- Changes to the agent itself made in this copy (skills, scripts) → `agent-sync.mjs status` / `to-main` puts them in the
+  main repo's working tree (not committed); after Ánh commits there, `agent-sync.mjs from-main` here.
+
+Task flow differences (sda-dev-task): step 4 = `project.mjs start jobs/<JOB>` (baseline: Ánh's uncommitted edits made
+before the task are not counted); step 5 = edit in place, `project.mjs guard` instead of dev-guard/push, `project.mjs diff`
+for `fix.diff`; self-check runs on BOTH previews; handoff requires `preview-dev.json` + `preview-live.json`.
+Support-type requests in project mode also follow `/xu-ly-dev` (the support flow pushes themes, which is not allowed here).
