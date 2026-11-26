@@ -1,0 +1,6 @@
+# Compound Engineering config of the experience store.
+# ce-* skills run from the agent root, whose .compound-engineering/config.yaml sets docs_root: knowledge
+# (ce-compound refuses docs_root = the repo root itself, so it is not set to "." here).
+# docs_root: knowledge
+# Never send code or lessons to another model or vendor for review.
+cross_model_review_mode: off
