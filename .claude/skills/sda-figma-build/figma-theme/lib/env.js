@@ -17,6 +17,8 @@ function agentRoot() {
 }
 const AGENT_ROOT = agentRoot();
 require('dotenv').config({ quiet: true, path: path.join(AGENT_ROOT, '.env') });
+// Several Figma tokens in .env → use one, switch to the next on a 429 (lib/figma-token.js).
+require('./figma-token').setup(AGENT_ROOT);
 const i = process.argv.findIndex((a) => a.startsWith('--theme-dir='));
 if (i !== -1) {
   process.env.SDA_THEME_DIR = path.resolve(process.argv[i].slice('--theme-dir='.length));

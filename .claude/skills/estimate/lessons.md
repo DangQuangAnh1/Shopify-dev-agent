@@ -1,0 +1,60 @@
+# ET lessons (operator corrections → rules)
+
+One entry per correction an operator made to an AI ET, written as a rule for next time. General only: no client
+names, stores or task titles (the task id is enough). Newest first. Read it before every presale / WBS ET.
+Numbers that differed go to `calibration.md`; app facts go to `apps.md`; theme facts to `themes/<theme>/`.
+
+Format: `- YYYY-MM-DD (task) — <rule>. Why: <what went wrong or what the operator wanted>.`
+
+## Sources and evidence
+- 2026-11-27 (V546) — Read every tab before the first row, including research tabs and the old WBS; a row that
+  says "see tab X" is answered from tab X. Why: the first pass read only the WBS tab and contradicted research the
+  BA had already done (app price, scanner support).
+- 2026-11-27 (V546) — A reader / subagent "not found" is not "the app can't". Open the exact doc page (scanner page,
+  label page, editor block list) before writing "không có". Why: three wrong "not supported" notes had to be undone.
+- 2026-11-27 (V546) — Prices: compute with the volume (base + overage) and the currency of the page before calling a
+  sheet's price wrong. Why: "~$79" was right ($49 + overage at ~2,000 orders); "$89" was the USD page, SG is SGD.
+- 2026-11-27 (V546) — A Theme Store trial can't be pulled (CLI doesn't list it). Read the editor from screenshots
+  (Add section / Add block lists, settings panels); `verified_in: editor`. Why: no code before purchase.
+
+## Verdicts and wording
+- 2026-11-27 (V546) — "Sai giải pháp" only when the main path of the dev's solution fails. "A or B" where A works →
+  "Điều chỉnh (bỏ vế B)". Why: a bundle row was marked wrong although its first option was right.
+- 2026-11-27 (V546) — Re-read the row's own cells before writing its note; let `sheet-copy.mjs` check verdict words
+  against the numbers. Why: three verdicts said the opposite of their hours.
+- 2026-11-27 (V546) — Notes in the AI copy: 1–4 short sentences in plain Vietnamese (humanizer skill: no long
+  dashes, arrows or bold), evidence codes `[ED]`, `[H-…]`, `[A-…]` explained once under the table. Why: operator
+  found long notes unreadable. Now a SKILL.md section 0 rule ("Note style") checked by `sheet-copy.mjs` (`noteStyle`).
+
+## Layout the operator asked for (default for WBS copies unless told otherwise)
+- 2026-11-27 (V546) — Write as the dev who is estimating, not as an AI reviewing: notes say the path and the hours
+  ("Dùng section X có sẵn, CSS 1h"), never "AI thấy", "dev ghi", "như dev", "team rule", "(ước lượng)", "ET thử",
+  "Low". Column names follow suit: `ET mới (h)` · `Hạ tầng` · `Verdict` · `Dev Note` · `Cần hỏi KH`; total rows via
+  `totals.labels`. Why: the copy is the dev ET file handed to PM / PA.
+- 2026-11-27 (V546) — App rows take the team-rule ET as the ET (install + default 1h, + styling 2h, review app with
+  import 4h, GA4 + Meta 1.5h split across their rows, feed 1h), no hedging. Why: operator wants standard app ETs.
+- 2026-11-27 (V546) — A dev ET file carries no "dev hours only / not incl. test, UAT, PM" notes: PM / PA add testing
+  in their own file. Why: operator.
+- 2026-11-27 (V546) — Columns after the dev's: `AI ET (h)` · `AI Hạ tầng` · `AI Verdict` · `AI Note` · `Cần hỏi KH`.
+  `AI Hạ tầng` only on rows whose Delivery Method is New Build (server ngoài / không cần server + why); empty
+  elsewhere. `Cần hỏi KH` = the question per row, and when an answer would cut hours, say how many ("nếu là variant
+  thì bớt 4h"); internal questions marked "(Nội bộ: …)".
+- 2026-11-27 (V546) — Dev hours only when the operator says so (`"pmPct": 0`).
+- 2026-11-27 (V546) — When the operator says the open points will be done, put the expected hours into `AI ET`
+  (no separate expected column) and keep the question with the hours it would save.
+- 2026-11-27 (V546) — On-site client tasks (POS locations, staff / PIN, POS settings, payments at the till,
+  returns, hardware, POS data) stay with the client at 0h: BSS has no one on site and only sends guides (Shopify POS
+  help). Mapping these to the ERP stays in the integration rows. Why: operator reverted an attempt to move them to BSS.
+
+## Sizing
+- 2026-11-27 (V546) — Devs work with a coding agent: cut only the code / CSS / script part of a row; app setup in
+  the app's admin, data import, redirects import, POS / store settings and manual tests stay (the agent may not do
+  them). Write the assumption once under the table.
+- 2026-11-27 (V546) — Integration / custom app rows: the operator wanted a code-only trial ET (Low) inside `AI ET`,
+  broken down per part, with what is NOT included written once (discovery with the other system's team, tests on
+  their environment, UAT / cutover, server / IP, review). Check the App Store for a ready connector first and write
+  the result in the row.
+- 2026-11-27 (V546) — Migration from another platform: follow the team's usual row — migration service (paid by
+  the client) + 3h coordination / check for orders, customers, products and blog; quote the service price from its
+  calculator; note that passwords can't move (email + banner + flow); reviews are their own app row. If the
+  requirement says products are prepared by CSV, say the conflict and the extra hours.

@@ -12,6 +12,10 @@ For architecture and update notes, see `KNOWLEDGE.md`.
   - No marker: the setting exists in the 10.4.1 schema and a vendor guide covers the feature.
   - **(code)**: verified only in code.
   - **(docs)**: stated only in the docs, not checked in code.
+  - **[since x.y.z]**: the feature is NOT in older versions. Rows without it were checked by section / block name
+    against 10.3.0 code (2026-11-27) and exist there too; settings inside a section were not compared one by one.
+    Store on an older version → a row marked [since …] is NOT Supported there: theme update (skill theme-update) or
+    Customize, and say which in the row.
 - **Doc column**: paths are relative to `https://support.omnithemes.com/blogs/`. Abbreviations: `sb/` = `sections-blocks/`,
   `pp/` = `product-page/`, `ts/` = `theme-settings/`, `hd/` = `user-guide-header-1/`, `ov/` = `overlay-group-1/`,
   `ug/` = `user-guide/`.
@@ -79,7 +83,7 @@ For architecture and update notes, see `KNOWLEDGE.md`.
 | Featured categories | Category tiles |
 | Collection list / Collection list carousel | Up to 16 collections + promotion blocks |
 | Collection list banner | Up to 6 slides with collection hotspots |
-| Shop by attribute | Up to 12 items (colour / image / text tabs) → product grid filtered by collection(s) |
+| Shop by attribute **[since 10.4.1]** | Up to 12 items (colour / image / text tabs) → product grid filtered by collection(s) |
 | Shop the look | Look (products + hotspots) / Media with text / Collection with text, max 5 |
 | Product highlight | Up to 4 feature columns around a product |
 | Product bundle / Buy your own bundle / Curated bundle | See §6 Bundles |
@@ -168,7 +172,7 @@ For architecture and update notes, see `KNOWLEDGE.md`.
 | Collection link ≤1, Buttons | Link to the product's collection. 2 buttons (URL or metafield link). | — | pp/buttons |
 | Video shopping | Block with up to 5 videos, each tied to a product | 5 | pp/video-shopping |
 | Subscription ≤1 | Selling-plan picker | **Needs a subscription app** (Shopify Subscriptions, Appstle, Seal…). Hidden without selling plans. | pp/subscription |
-| Quote request ≤1 | See §9 | — | — |
+| Quote request ≤1 **[since 10.4.1]** | See §9 | — | — |
 | Breadcrumb, SKU, vendor, separator, HTML, labels & badges | Standard blocks. The vendor can link to a page. | — | pp/how-to-show-other-blocks |
 | App blocks | **@app** in Product information (+ Featured product, Quick view) | — | — |
 | Other product-template sections | **Product description**, **Product recommendations** (2–10 + recently viewed tab), **Quick order list** (§9), **Related blog posts** | — | pp/product-recommendations |
@@ -221,7 +225,7 @@ For architecture and update notes, see `KNOWLEDGE.md`.
 | Approved B2B customer | TS › B2B: approved if **Shopify B2B company customer** with a location, **or** a tag in "Approved customer tags", **or** "Approved metafield" `custom.b2b_approved` = true (code: `snippets/b2b-customer-approved`) | Approval is manual (tag/metafield) | ts/price-visibility-login-to-see-price |
 | Hide price / login to see price | TS › B2B › "Enable hide price", scope: all / collections / products. CTAs: guest → registration page, logged-in not approved → contact link. B2B label, compare-at. | **Storefront display only** (Liquid). Cart/checkout prices are not blocked. | same |
 | B2B registration form | Section: Company name, Branch, Address, Tax/VAT, Contact person, Email, Phone, Role (≤1 each) + Form item (text, dropdown, radio, checkbox, date, time). Success message or redirect. | **Contact-form email to the merchant**. Does not create a customer or company. One form per page. | sb/b2b-registration-form |
-| Quote request | TS › Quote requests (enable, show when price hidden, show on quick order and cart, collect full details or name+email, offer B2B sign-up) + product block **Quote request** ≤1 ("Only show for B2B customers") | **Sent as a contact-form email** (code). No draft order, no quote management. | (code) |
+| Quote request **[since 10.4.1]** | TS › Quote requests (enable, show when price hidden, show on quick order and cart, collect full details or name+email, offer B2B sign-up) + product block **Quote request** ≤1 ("Only show for B2B customers") | **Sent as a contact-form email** (code). No draft order, no quote management. | (code) |
 | Fast order | Section **Fast order** (page template): search by SKU/name, table, "Add all to cart", **CSV import** | B2B only by default. CSV ≤150 rows (SKU, qty). One per page. | sb/fast-order |
 | Quick order list | Product-template section: variant matrix with qty, SKU, inventory, **volume pricing**, **quantity rules** (min/increment/max), sibling products, additional products (`custom.quick_order_additional` mf) | Variants 1–250. Up to 8 additional products (docs). | pp/quick-order-list |
 | B2B low stock | TS › B2B › B2B low stock threshold, show quantity | Approved B2B only | ts/b2b-low-stock |

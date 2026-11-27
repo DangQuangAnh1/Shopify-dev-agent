@@ -3,9 +3,11 @@
 Use this file for every presale / proposal row, AFTER reading the client's requirement file and BEFORE the ET
 (presale-flow.md "Solution first, ET second"). Start with your own reasoning (next section); the tables come from the
 team's past presales and are a check, not a template.
-- What Eurus does natively (section / block / setting names, limits): `.claude/skills/estimate/themes/eurus/FEATURES.md`. Name the exact one.
+- What the client's theme does natively (section / block / setting names, limits): `.claude/skills/estimate/themes/<theme>/FEATURES.md`
+  for the client's theme and version (`proposal-framework.md` section 1 item 3). Name the exact one. The area tables
+  below name Eurus features; on another theme look up the equivalent in that theme's map, never assume it exists.
 - ET numbers: `presale.md` (Team rules first, levels in 1d). This file only says WHICH solution.
-- Order of choice: Eurus / Shopify native → an app → extend an existing section → custom.
+- Order of choice: the client's theme / Shopify native → an app → extend an existing section → custom.
 - **Shopify plan = by the client's needs**, not the lowest price: list the needs that decide it (markets / countries,
   B2B, live carrier rates, checkout customization, staff accounts, POS, expansion stores, order volume) and name the
   plan that covers them, with the need that forces it ("Grow: live carrier rates").
@@ -25,8 +27,8 @@ requirement do the 7 steps, then compare with the area table (differ → keep yo
 2. **What exists today** (read-only):
    - Store: is it already done (installed app, setting, page, metafield)? Is the data there (metafields, tags,
      weights, variants)? Plan, customer accounts (new / legacy), markets, B2B (framework step 3 checklist).
-   - Theme: the target theme AND version — `.claude/skills/estimate/themes/<theme>/FEATURES.md` (hiện chỉ có eurus), then the section / block schema in
-     `workspaces/<theme>/repo` (does the setting exist, block limits, mobile behaviour, what it can't do).
+   - Theme: the target theme AND version — `.claude/skills/estimate/themes/<theme>/FEATURES.md`, then the section / block schema from the
+     reference source order of `proposal-framework.md` 1.3 (`workspaces/<theme>/repo` first) (does the setting exist, block limits, mobile behaviour, what it can't do).
      A live Shopify store on a customized theme → `theme-pull.sh` into `jobs/<JOB>/` to READ its code (never push)
      and list what the customizations do; a custom that already works may be kept / ported instead of rebuilt.
    - Installed apps: what each one already covers (app blocks / embeds) — reuse before adding a new fee.
@@ -61,7 +63,7 @@ requirement do the 7 steps, then compare with the area table (differ → keep yo
    - Several small apps doing what the theme does → remove them (app audit).
 6. **Decide and write** (rules 1, 6): `=> decision` + the criterion that decided it in one clause ("app: pricing
    logic + monthly fee lower than ~20h custom over 2 years"); the losing option stays as Option 2 when it is real.
-7. **Verify the chosen piece**: app → name, plan support, price, theme app extension (works with Eurus without code),
+7. **Verify the chosen piece**: app → name, plan support, price, theme app extension (works with the client's OS 2.0 theme without code),
    B2B / markets compatibility, from its App Store listing (link in the Apps tab). The listing can't be opened in this
    run → "≈ $X / month (check)" + internal note "chưa verify listing". Theme feature → the exact setting name.
 
@@ -133,7 +135,7 @@ The PMS reply keeps the one-line summary per requirement (presale-flow.md).
 |---|---|---|---|
 | Header / mega menu | Eurus layouts + mega menu types (Simple, Tree ≤ 4 levels, Tabbed, Banner ≤ 5, Product, Blog, Contact) + CTA button | Custom per level (presale.md 1d) | "Like site X" we can't open → screenshots / video |
 | Tabbed products, round category menu, countdown, lookbook | Eurus Featured collections (tabs), Collection list, countdown, Shop the look | Client's own code → integrate only after reading it | Read all client code files before the ET |
-| Sub-category page | Collection list section (≤ 50) on a page | New section when > 50 | — |
+| Sub-category page | Collection list section (Eurus ≤ 16 per section) on a page | Several sections, or a new section for many / filtered sub-collections | Check the limit in the theme's FEATURES.md for the client's version |
 | Landing / campaign / gift guide | Page from Eurus sections (Quiz for ≤ 5 results) | Metafield filters + banner section | Design without mobile mockup → dev makes it responsive |
 | FAQ, about, contact, blog hub | Eurus FAQ (schema), static sections, Blog page / Blog post (TOC) | Pages → blog articles hub + 301 redirects | Moving pages changes URLs |
 | Store list / salon / dealer finder | Eurus Multiple stores (list + directions links) | Store-locator app with map (≈ $10 / month) or metaobject list + custom search | No search / distance / multi-pin map in Eurus |
@@ -150,7 +152,7 @@ The PMS reply keeps the one-line summary per requirement (presale-flow.md).
 | Sticky ATC, delivery estimate, pickup, gift wrap, trust badges | Eurus blocks (Sticky add to cart, Estimated delivery with cut-off, pickup availability, Gift wrap, Trust badge) | — | 0h features: don't sell as custom |
 | Product compare | Eurus Product comparison table (≤ 5 fixed products) | App for shopper "add to compare" | — |
 | Different templates per product group | Alternate product templates + metafields / metaobjects | — | New products must get the right template / metafields |
-| Hide price / quote only for some products | Eurus hide price (scope: collections / products) + Quote request block | Lock / hide-price app | Prices still leak: predictive search, Shop Pay Installments line, sticky ATC, bundle blocks → check each, code fix |
+| Hide price / quote only for some products | Eurus hide price (scope: collections / products) + Quote request block [10.4.1+] | Lock / hide-price app | Prices still leak: predictive search, Shop Pay Installments line, sticky ATC, bundle blocks → check each, code fix |
 | Reviews | Judge.me free (CSV import, store-owned) + Eurus Product rating | Paid review app for UX | No native reviews; fix CSV date / quoting before import |
 | Subscription | Shopify Subscriptions (free) | Appstle (variant plans, cheaper than Recharge) / Recharge | Restyle the app widget, no custom HTML; subscriptions don't work for B2B → hide the widget |
 
@@ -171,7 +173,7 @@ The PMS reply keeps the one-line summary per requirement (presale-flow.md).
 | Hide prices for guests | Native B2B catalogs; else Eurus hide price | Lock app (prices / products by tag) | Theme hiding is display only — say so |
 | Group prices, % per account, volume tiers | B2B price lists / quantity price breaks (+ Eurus Volume pricing table) | Native discounts per segment; discount app | 25 active automatic discounts max |
 | Quick order, reorder, CSV order | Eurus Fast order (CSV ≤ 150 rows), Quick order list, Reorder (legacy accounts) | Quick-order app | — |
-| Quote / order request instead of checkout | Eurus Quote request (email) or Shopify Forms + Flow → metaobject; hide the checkout button | Quote app (draft orders) | Quote = email only; `/checkout` can't be blocked |
+| Quote / order request instead of checkout | Eurus Quote request [10.4.1+] (email) or Shopify Forms + Flow → metaobject; hide the checkout button | Quote app (draft orders) | Quote = email only; `/checkout` can't be blocked |
 | Credit limit / invoice for some customers | Hide / sort payments app by tag + Flow alert / order tag | Plus B2B payment terms | Per-customer balance tracking not native |
 | Sales reps | Sales-rep app | Plus B2B staff permissions | How many reps, which actions, commission? |
 | Members-only content / prices | Customer tag + theme condition; discount auto-applied by segment | Membership / loyalty app | Popup sign-up can't log the customer in |
@@ -188,7 +190,7 @@ The PMS reply keeps the one-line summary per requirement (presale-flow.md).
 | Translation | Translate & Adapt (2 auto languages) | Weglot / Langify (paid, more languages) | Client verifies translations |
 | Cookie / GDPR / accessibility | Shopify cookie banner + Eurus styling; accessibility app | — | — |
 | Marketplaces, OMS, 3PL | One OMS covering marketplace sync + 3PL; 3PL's own Shopify app | Custom app via API (TBC, decision matrix) | API docs and real-time needs first |
-| ERP / CRM / accounting | Existing connector app | Custom app + hosting (≈ $25 / month server) | Discovery before ET |
+| ERP / CRM / accounting | Existing connector app | Custom app + hosting (≈ $25 / month server), broken down per flow (presale.md 3b) | Discovery before ET; hours from the backend dev |
 | Dropship feed (FTP / CSV) | Feed import app | Custom | — |
 
 ## H. Payments, shipping (incl. Vietnam)
@@ -254,7 +256,7 @@ is only a starting point.
 | Store locator, forms, FAQ | Theme section / Shopify Forms / metaobjects; app when it needs a map backend | — |
 | Blog, CMS pages | Native blog / pages + migration app | Images and internal links |
 | Product feeds, marketplaces (Google, Meta, Amazon, eBay) | Sales channel apps | Re-approval of the feed |
-| ERP, POS, accounting, 3PL connectors | Existing connector app → middleware → custom app (Integration, TBC) | Data owner, sync direction, API limits |
+| ERP, POS, accounting, 3PL connectors | Existing connector app → middleware → custom app (Integration, broken down per presale.md 3b) | Data owner, sync direction, API limits |
 | Site search (Algolia, ElasticSuite) | Search & Discovery; advanced → search app | Synonyms, merchandising rules |
 | Cookie / GDPR | Shopify customer privacy banner or a consent app | Region rules |
 | Caching, CDN, security, backups, image optimisation, sitemap | Drop (Shopify hosts it); backup app only if asked | — |
@@ -262,7 +264,7 @@ is only a starting point.
 
 ## Before the ET — check each row
 - The row went through the 7 steps: need, store + theme checked, feasibility verdict, ≥ 2 candidates compared.
-- The solution names a real Eurus section / setting (FEATURES.md) or a real app; "custom" says why native / app don't fit.
+- The solution names a real section / setting of the client's theme (`themes/<theme>/FEATURES.md`) or a real app; "custom" says why native / app don't fit.
 - Display-only theme features (bundles, discount bar, hide price, quote, back-in-stock) say what must also exist in
   admin / an app.
 - Client data / access / design the solution depends on is listed as a question with a default.

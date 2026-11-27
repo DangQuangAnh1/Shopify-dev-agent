@@ -155,6 +155,7 @@ const VI = {
   'What it does on the store': 'Đang làm gì trên store',
   'Decision (Keep / Remove / Replace / Ask client) — replacement or reason': 'Quyết định (Giữ / Gỡ / Thay / Hỏi khách) — thay bằng gì hoặc lý do',
   'Cost / month': 'Phí / tháng', 'Note': 'Ghi chú',
+  'Level': 'Mức', 'Confidence': 'Độ tin cậy', 'Verified in': 'Đã kiểm ở', 'Expected if confirmed (h)': 'Dự kiến nếu chốt (h)',
 };
 const VI_OVERVIEW = {
   'Project scope': 'Phạm vi dự án là các dòng trong tab "Yêu cầu & ET". Yêu cầu không có trong tab này nằm ngoài phạm vi.',
@@ -166,6 +167,26 @@ const VI_OVERVIEW = {
   'Warranty': 'BSS bảo hành 60 ngày sau go-live cho lỗi do code của BSS và các chức năng đã bàn giao. Sau đó hỗ trợ / bảo trì báo giá riêng.',
   'Quotation validity': '60 ngày',
 };
+// Evidence columns (internal): level L0–L3, confidence, what the verdict was checked against, hours expected for Open rows.
+export const LEVELS = ['L0', 'L1', 'L2', 'L3', '-'];
+export const CONFIDENCE = ['High', 'Medium', 'Low'];
+// Lines shown under the totals, never added to them.
+export function extraTotals(rows) {
+  const openExpected = sum(rows.filter((r) => /^(open|cần làm rõ)$/i.test(r.status || '')).map((r) => r.expected));
+  const integrationPending = rows.filter((r) => /^(integration|tích hợp)$/i.test(r.type || '') && num(r.p1) === null && num(r.optional) === null && num(r.p2) === null
+    && !/out of scope|ngoài phạm vi/i.test(r.status || '')).length;
+  const confidence = { High: 0, Medium: 0, Low: 0, missing: 0 };
+  for (const r of rows) {
+    if (r.group && !r.id && !r.item) continue;
+    const c = CONFIDENCE.find((x) => x.toLowerCase() === String(r.confidence || '').toLowerCase());
+    confidence[c || 'missing']++;
+  }
+  const lows = rows.filter((r) => /^low$/i.test(r.confidence || '')).map((r) => r.id).filter(Boolean);
+  const confidenceText = rows.some((r) => r.confidence)
+    ? `High ${confidence.High} · Medium ${confidence.Medium} · Low ${confidence.Low}${confidence.missing ? ` · not set ${confidence.missing}` : ''}${lows.length ? ` (Low: ${lows.join(', ')})` : ''}`
+    : '';
+  return { openExpected, integrationPending, confidence, confidenceText };
+}
 export const STATUSES_VI = ['Đã chốt', 'Chờ trả lời', 'Cần làm rõ', 'Chờ dữ liệu', 'Khách làm', 'Ngoài phạm vi'];
 export const SOLUTION_TYPES_VI = ['Có sẵn', 'App', 'Tuỳ biến', 'Tích hợp', 'Khách làm', 'Ngoài phạm vi'];
 
@@ -181,12 +202,12 @@ export function build(spec) {
   const deviation = spec.estimation?.deviation || '±30%';
 
   // Requirements & ET (built first: Estimation refers to its totals)
-  const R = new Sheet(L.req, [7, 18, 38, 40, 13, 46, 24, 9, 9, 9, 12, 38, 30, 24, 18, 34]);
+  const R = new Sheet(L.req, [7, 18, 38, 40, 13, 46, 24, 9, 9, 9, 12, 38, 30, 24, 18, 34, 7, 11, 30, 10]);
   R.add([{ v: spec.title || 'Proposal', s: 7 }]);
-  R.add([vi ? `Phase 1 = phạm vi trước go-live (tính vào tổng) · Tuỳ chọn = phần khách có thể thêm · Phase 2 = sau go-live (ước lượng sơ bộ). Trạng thái: Đã chốt / Chờ trả lời (áp dụng mặc định của BSS) / Cần làm rõ (cần trước báo giá cuối) / Chờ dữ liệu / Khách làm / Ngoài phạm vi. Ẩn cột "nội bộ" trước khi gửi khách.` : `Phase 1 = launch scope (in total) · Optional = add-on the client can choose · Phase 2 = after launch (indicative). Status: Confirmed / TBD (our default applies) / Open (needed before final quote) / Pending data (waiting for client data) / Client-owned (client does it) / Out of scope. Hide the "internal" column before sending.`]);
-  R.merges.push('A2:P2');
-  const HEAD = ['ID', 'Area / item', 'Client requirement (source)', 'Scope / deliverable', 'Solution type', 'Solution', 'App / tool (cost)', 'ET Phase 1 (h)', 'ET Optional (h)', 'ET Phase 2 (h)', 'Status', 'Question for client', 'Our default if no answer', "Client's answer", 'Client can self-handle?', 'BSS note (internal)'];
-  const hr = R.add(HEAD.map((h, i) => ({ v: t(h), s: i === 15 ? 8 : 1 })));
+  R.add([vi ? `Phase 1 = phạm vi trước go-live (tính vào tổng) · Tuỳ chọn = phần khách có thể thêm · Phase 2 = sau go-live (ước lượng sơ bộ). Trạng thái: Đã chốt / Chờ trả lời (áp dụng mặc định của BSS) / Cần làm rõ (cần trước báo giá cuối) / Chờ dữ liệu / Khách làm / Ngoài phạm vi. Ẩn các cột nội bộ (P–T) trước khi gửi khách.` : `Phase 1 = launch scope (in total) · Optional = add-on the client can choose · Phase 2 = after launch (indicative). Status: Confirmed / TBD (our default applies) / Open (needed before final quote) / Pending data (waiting for client data) / Client-owned (client does it) / Out of scope. Hide the internal columns (P–T) before sending.`]);
+  R.merges.push('A2:T2');
+  const HEAD = ['ID', 'Area / item', 'Client requirement (source)', 'Scope / deliverable', 'Solution type', 'Solution', 'App / tool (cost)', 'ET Phase 1 (h)', 'ET Optional (h)', 'ET Phase 2 (h)', 'Status', 'Question for client', 'Our default if no answer', "Client's answer", 'Client can self-handle?', 'BSS note (internal)', 'Level', 'Confidence', 'Verified in', 'Expected if confirmed (h)'];
+  const hr = R.add(HEAD.map((h, i) => ({ v: t(h), s: i >= 15 ? 8 : 1 })));
   R.freeze = hr;
   const first = hr + 1;
   let group = null;
@@ -194,11 +215,14 @@ export function build(spec) {
     if (r.group && r.group !== group) { group = r.group; R.add([group, '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''], 3); }
     const src = [r.requirement, r.source ? `(${r.source})` : ''].filter(Boolean).join(' ');
     R.add([r.id || '', r.item || '', src, r.scope || '', r.type || '', r.solution || '', r.app || '',
-      num(r.p1), num(r.optional), num(r.p2), r.status || '', r.question || '', r.default || '', r.answer || '', r.self || '', r.note || ''], 2);
+      num(r.p1), num(r.optional), num(r.p2), r.status || '', r.question || '', r.default || '', r.answer || '', r.self || '', r.note || '',
+      r.level || '', r.confidence || '', r.verifiedIn || '', num(r.expected)], 2);
   }
   const last = R.rows.length;
-  if (last >= first) R.validations.push({ sqref: `E${first}:E${last}`, list: vi ? SOLUTION_TYPES_VI : SOLUTION_TYPES }, { sqref: `K${first}:K${last}`, list: vi ? STATUSES_VI : STATUSES });
+  if (last >= first) R.validations.push({ sqref: `E${first}:E${last}`, list: vi ? SOLUTION_TYPES_VI : SOLUTION_TYPES }, { sqref: `K${first}:K${last}`, list: vi ? STATUSES_VI : STATUSES },
+    { sqref: `Q${first}:Q${last}`, list: LEVELS }, { sqref: `R${first}:R${last}`, list: CONFIDENCE });
   const p1 = sum(rows.map((r) => r.p1)), opt = sum(rows.map((r) => r.optional)), p2 = sum(rows.map((r) => r.p2));
+  const extra = extraTotals(rows);
   const tot = R.add(['', t('TOTAL dev (h)'), '', '', '', '', '', { v: p1, f: `SUM(H${first}:H${last})` }, { v: opt, f: `SUM(I${first}:I${last})` }, { v: p2, f: `SUM(J${first}:J${last})` }, '', '', '', '', '', ''], 5);
   const pmRow = R.add(['', vi ? `PM / QA / QC / BA (${pm}% giờ dev)` : `PM / QA / QC / BA (${pm}% of dev)`, '', '', '', '', '', { v: Math.round(p1 * pm) / 100, f: `ROUND(H${tot}*${pm}/100,2)` }, { v: Math.round(opt * pm) / 100, f: `ROUND(I${tot}*${pm}/100,2)` }, { v: Math.round(p2 * pm) / 100, f: `ROUND(J${tot}*${pm}/100,2)` }, '', '', '', '', '', ''], 5);
   R.add(['', t('TOTAL (h)'), '', '', '', '', '', { v: Math.round(p1 * (100 + pm)) / 100, f: `H${tot}+H${pmRow}` }, { v: Math.round(opt * (100 + pm)) / 100, f: `I${tot}+I${pmRow}` }, { v: Math.round(p2 * (100 + pm)) / 100, f: `J${tot}+J${pmRow}` }, '', '', '', '', '', ''], 5);
@@ -216,6 +240,9 @@ export function build(spec) {
   const tRow = O.add(['', t('TOTAL Phase 1'), { v: totalP1, f: `SUM(C${estRows[0]}:C${estRows[estRows.length - 1]})` }], 5);
   if (opt) O.add(['', vi ? 'Tuỳ chọn (nếu chọn, gồm PM)' : 'Optional (if chosen, incl. PM)', { v: Math.round(opt * (100 + pm)) / 100, f: `${reqRef}!I${tot + 2}` }], 2);
   if (p2) O.add(['', vi ? 'Phase 2 (sơ bộ, gồm PM)' : 'Phase 2 (indicative, incl. PM)', { v: Math.round(p2 * (100 + pm)) / 100, f: `${reqRef}!J${tot + 2}` }], 2);
+  if (extra.openExpected) O.add(['', vi ? 'Nếu các dòng Open được chốt theo dự kiến (dev, chưa gồm PM)' : 'If Open rows are confirmed as expected (dev, excl. PM)', { v: extra.openExpected, f: `SUM(${reqRef}!T${first}:T${last})` }], 2);
+  if (extra.integrationPending) O.add(['', vi ? 'Tích hợp chưa ước lượng (chờ dev backend)' : 'Integration not estimated yet (backend dev)', `${extra.integrationPending} ${vi ? 'dòng' : 'rows'}`], 2);
+  if (extra.confidenceText) O.add(['', vi ? 'Độ tin cậy (số dòng)' : 'Confidence (rows)', extra.confidenceText], 2);
   const rate = num(spec.estimation?.rate);
   if (rate) O.add(['', vi ? `Chi phí BSS (${rate} USD / giờ)` : `BSS cost (${rate} USD / h)`, { v: Math.round(totalP1 * rate), f: `ROUND(C${tRow}*${rate},0)` }], 2);
   O.add([]);
@@ -261,7 +288,9 @@ export function build(spec) {
 
   // Default = 3 tabs. Questions, options and the client's words already live in the Requirements rows.
   const sheets = [O, R, A];
-  if (!spec.extraTabs) return { buffer: workbook(sheets), totals: { p1, optional: opt, p2, pmPct: pm, p1WithPm: Math.round(p1 * (100 + pm)) / 100, discovery: discovery || 0, totalP1 } };
+  const totals = { p1, optional: opt, p2, pmPct: pm, p1WithPm: Math.round(p1 * (100 + pm)) / 100, discovery: discovery || 0, totalP1,
+    openExpected: extra.openExpected, integrationPending: extra.integrationPending, confidence: extra.confidence };
+  if (!spec.extraTabs) return { buffer: workbook(sheets), totals };
 
   // extraTabs: true → the long format (Questions, decision matrices, Current → Target, Client brief, Guide)
   const qs = [...rows.filter((r) => r.question).map((r) => [r.id || '', r.item || '', r.question, r.default || '', r.why || '', r.answer || '']),
@@ -309,7 +338,7 @@ export function build(spec) {
     for (const [k, d] of GUIDE) H.add([{ v: k, s: 1 }, d], 2);
     sheets.push(H);
   }
-  return { buffer: workbook(sheets), totals: { p1, optional: opt, p2, pmPct: pm, p1WithPm: Math.round(p1 * (100 + pm)) / 100, discovery: discovery || 0, totalP1 } };
+  return { buffer: workbook(sheets), totals };
 }
 
 export function cli([inPath, outPath]) {

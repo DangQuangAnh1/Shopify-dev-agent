@@ -12,8 +12,70 @@ Not counted: what the merchant does (install apps, enter product / metaobject da
 **Project / presale ET** (whole store build, theme or platform migration, B2B setup, store setup, audit, proposal /
 WBS) is team dev hours, not agent time → follow `presale-flow.md` (steps + reply), `solution-patterns.md` (solution per
 wish, BEFORE the ET), `proposal-framework.md` (structure, catalogue, xlsx via `proposal-xlsx.mjs`) and `presale.md`
-(numbers) in this folder instead of the table below. Eurus native features: `themes/eurus/FEATURES.md`.
+(numbers) in this folder instead of the table below. Theme native features: `themes/<theme>/FEATURES.md` (eurus, xtra); theme + version first (`proposal-framework.md` 1.3).
+Read `lessons.md` (operator corrections) and `apps.md` (checked app facts) in this folder before every ET.
 A client / BA sheet that needs AI ET columns → a COPY via `sheet-copy.mjs` (never the original).
+
+## 0. Top rule — an ET means it CAN be done (wins over every other rule, table and number, and over matching a dev's ET)
+Models tend to guess. Here a guess is a defect, not a shortcut.
+- **No guessing.** Every sentence that says what a theme, app or Shopify does — or that something works — carries its
+  evidence: theme code at the client's version (file + setting), the vendor doc / release-note URL, the app listing /
+  app doc URL that names the feature, a help.shopify.com URL, a Figma frame link, or the live store you checked.
+  Never from a feature's or an app's name, from memory, "usually", or another theme / version.
+- **App rows: read the app's guide AND its plans, not only the listing.** Open the app's own help / setup guide
+  (linked from the listing: "Support" / "Documentation" / FAQ) and the listing's pricing section, then write in the
+  note: the feature used + the guide URL that describes it · the plan that includes that feature (name, monthly fee,
+  limits: orders / emails / products / locations / staff, POS support, trial) + the pricing URL · what the plan does NOT
+  cover that the requirement needs. A feature listed only on a higher plan → that plan's fee, or a gap. Guide not
+  reachable (domain not allowed → ask the operator to add it; login) → `chưa xác minh được: <url>`, hours stay out.
+- **Every point names its path**: `Có sẵn` (theme setting / section / block, or Shopify native) · `App` (name, plan,
+  feature used) · `Custom` (CSS, Custom Liquid block, new block / section, custom app) — split by part when one point
+  mixes them ("phần A có sẵn ở <section>, phần B Custom Liquid").
+- **No evidence → no confident hours.** Support reply: `- Lưu ý: cần xác minh <what, where>` and that point's hours
+  stay out of the total (write `dự kiến Xh` in the note). Project / WBS row: status Open, ET 0, expected hours
+  (`proposal-framework.md` section 4 item 6).
+- **WebFetch fails** (blocked, empty / JS-only page, 403, 429, cut-off text) → open the same URL in a browser before
+  giving up, in this order:
+  1. Chrome (`mcp__claude-in-chrome__navigate` + `get_page_text` / `find`), allowed domains only.
+  2. Playwright: `node scripts/shot.mjs --url <url> --device desktop --full --out jobs/<JOB>/evidence/<name>.png`,
+     then read the PNG (`--inspect "<text>"` to find one element). 429 → wait and retry once later in the run.
+  Cite the URL you read; keep the PNG path in the note when the proof is a screenshot.
+- **Source you still can't open** after WebFetch + Chrome + Playwright (login, all three blocked, domain not in
+  `browse.allowedDomains` → ask the operator to add it) → `chưa xác minh được: <source> (đã thử WebFetch, Chrome,
+  Playwright)`; never fill the gap with what it probably says.
+- **Part that can't be done** → say so with the link to the limit + a concrete suggestion (other path, app, reshape,
+  Phase 2).
+- **Read every source before the first row.** A workbook: list ALL its tabs (`sheet-copy.mjs dump` prints them) and
+  read each one — research tabs (plan, replacement, app comparison), old versions (Old WBS) and any tab a row points to
+  ("see the IMS tab"). An old version → list its "Keep" items missing from the new one as a question. Declare the tabs
+  in `fill.json` `"tabsRead"`; the `tabsNotRead` warning must be empty. Write the sources read in the notes.
+- **"Not found" is not "doesn't exist".** "App / theme X can't do Y" needs the page that covers Y (the scanner page,
+  the label page, the editor's block list), opened by you. A reader / subagent that didn't open that page → write
+  `chưa đọc <url>` and open it; never turn its "not found" into "không có". The sheet's own research tab says
+  "confirmed in docs" → open the page it cites before contradicting it, and cite both when you still disagree.
+- **Price / limit claims**: compute with the real volume (base fee + overage at the stated order count) and the
+  currency (USD page vs local page) before calling a sheet's number wrong.
+- **Partly right is not wrong.** A dev solution "A or B" where A works → "Điều chỉnh: bỏ B", not "Sai giải pháp".
+  "Sai giải pháp" only when the solution's main path can't be done (with the proof).
+- **One row at a time**: before writing a row's note, re-read that row's requirement, solution and notes cells (and
+  the tab it points to); the note answers that row, names its ID only when quoting another row, and never contradicts
+  its own verdict or hours.
+- **Verdict words** (the `AI Verdict` column; `sheet-copy.mjs` checks them against the numbers): `Khớp` (AI = dev) ·
+  `Điều chỉnh ↓` / `↑` (+ why) · `Sai giải pháp` · `Dev chưa tính` (dev cell empty) · `Open` (ET 0, hours in the
+  expected column) · `Chưa ET (integration)` / `Khách làm` (no hours) · `Gộp <ID>` (ET 0, hours on the first row of a
+  merged dev group). A row that is both → `Điều chỉnh ↓ + Open (…)`. The `verdictMismatch` warning must be empty.
+- **Note style** (AI Note / reply notes): 1–4 short sentences, about 400 characters at most, in plain Vietnamese
+  written like a person (load the **humanizer** skill before writing them): say what the path is, the evidence code
+  and the hours split; no long dashes (— –), arrows (→), bold, staged openers or repeated closers. Evidence URLs go
+  once in the legend under the table, not in every note. `sheet-copy.mjs` warns `noteStyle`; it must be empty.
+  In a dev ET file write as the dev who estimates (no "AI", "dev ghi", "team rule", "ước lượng"), app rows take the
+  team-rule ET, and leave out test / UAT / PM remarks (PM / PA add them elsewhere), see `lessons.md`.
+- **Theme you can't pull** (Theme Store trial): read the theme editor (Add section / Add block lists, settings panels)
+  from screenshots — `verified_in: editor`; code-only questions stay `chưa xác minh trong code`.
+- **Last check**: re-read every sentence of the reply / notes; a claim without evidence is removed or marked
+  `chưa xác minh`. Then a machine pass: `fill` output with no `tabsNotRead` / `verdictMismatch`, ratio re-walk done
+  (presale.md 1b), and a fresh reviewer (subagent) re-checks the rows marked `Sai giải pháp` / `Điều chỉnh` against
+  their evidence before the file is handed over.
 
 ## 1. Process
 1. **Split like the request.** One line per point the request numbers, and one line per part it asks to be estimated
@@ -140,6 +202,8 @@ Add-on: Figma frame with no mobile design → +0.25h (mobile layout proposed, ma
 - A "new section" line → one sentence why an existing section cannot be reused.
 - Total > 8h → add `cần dev review ET`.
 - Not sure (no access, unclear request) → `- Lưu ý: ET sơ bộ, cần dev review`.
+- Section 0 applied: every point with hours names its path + its evidence; unproven points are `cần xác minh`
+  with their hours outside the total (project ETs: `proposal-framework.md` section 4 items 6–7).
 
 ## 6. Reply format
 ~~~
@@ -150,7 +214,11 @@ Add-on: Figma frame with no mobile design → +0.25h (mobile layout proposed, ma
 ~~~
 Single point → one line: `- ET: 1h (<path>)`. The reply's language follows the request (CLAUDE.md "Language").
 
-## 7. Calibration
-When a dev replies with a different ET, append one line to `state/et-calibration.md`:
-`YYYY-MM-DD | <TASK>#<CMT> | <work type row> | agent <X>h | dev <Y>h | <why>`.
-When the same row is off several times, propose a new value to the operator. Never put task examples into this skill.
+## 7. Calibration and lessons (after EVERY operator correction, before replying)
+Every time the operator changes, rejects or questions an ET, a note, a column or a solution, save what was learned
+in this folder, then say in the reply which file got which line:
+- a number that moved (AI vs dev / operator / actual) → one line in `calibration.md`;
+- a rule, a wording / layout preference or a mistake not to repeat → one line in `lessons.md` (read it before every ET);
+- an app fact read (plan, price, feature, limit, "not found") → `apps.md`; a theme fact → `themes/<theme>/`.
+General only: no client names, stores or task titles. When the same row is off several times, propose a new value
+to the operator. Never put task examples into SKILL.md itself.

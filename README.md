@@ -73,6 +73,11 @@ git ls-remote https://x-gitlab.bsscommerce.com/bsssupport/shopify-x-theme.git > 
 `cp config/agent.example.json config/agent.json`, kiểm tra các khoá (bảng "Cấu hình" bên dưới).
 Máy mới: để `"mode": "test"` cho tới khi chạy thử ổn. File này agent không sửa được (deny + hook), chỉ người sửa.
 
+Figma token: điền vào `.env` ở thư mục gốc (gitignored, agent không đọc) — `FIGMA_ACCESS_TOKEN_EURUS=` và
+`FIGMA_ACCESS_TOKEN_MAXIMIZE=` (hoặc 1 token `FIGMA_ACCESS_TOKEN=`). Script Figma dùng token đầu tiên còn quota; gặp
+rate limit (429) thì tự chuyển sang token còn lại, nhớ token bị limit tới hết `Retry-After` trong
+`state/figma-token.json` (chỉ lưu tên key) — `lib/figma-token.js` trong `sda-figma-build/figma-theme`.
+
 ### 4. Claude Code
 1. Trong thư mục repo chạy `claude` → `/login` bằng tài khoản Claude.
 2. **Chấp nhận hộp thoại trust thư mục** khi được hỏi. Chưa trust thì watcher (`claude -p`) bỏ qua toàn bộ

@@ -19,7 +19,7 @@ Values below are distilled from the team's past presale proposals (dev ET column
    | Need customization | hours from section 3 |
    | Need integration (app, 3rd-party, API) | app row, or custom integration estimated separately |
    | Merchant / client does it (content, policies, product import, company approval…) | 0h — say so |
-   | Out of scope (OMS, 3PL, ERP / CRM backends, licence fees, server, domain) | not estimated — say so |
+   | Out of scope (the OMS / 3PL / ERP / CRM systems themselves, licence fees, server, domain) | not estimated — say so. The connector / middleware BSS builds to them is an Integration row (section 3b), never out of scope |
 3. **Path**: native / theme → the app whose features fit the need best (by features, not price; fee shown as info)
    → customize the app by its own docs → custom build. Shopify plan by the client's needs (solution-patterns.md).
    State the trade-off "app = monthly fee, custom = one-time fee".
@@ -29,7 +29,12 @@ Values below are distilled from the team's past presale proposals (dev ET column
 5. **Over budget** → cut into phases (MVP first; loyalty, wishlist, reviews, compare, delivery date picker,
    post-purchase, unclear pages → phase 2), or give 2 options (low / high). A programmer client may take DIY items.
 6. **Totals**: PM / QC / BA = **20 % of dev**; high-level ET deviation **±30 %**, custom code with unknown spec
-   excluded until specified. Re-add the rows — sheet totals that differ from the row sum are a common mistake.
+   excluded until specified. Integration rows > 30 % of the dev total → keep 20 % but flag `PM % cần lead quyết`
+   (coordination with the other system's team is heavier); never change the % yourself.
+   **Range values** (`2–3h`, `4–6h`): take the middle; the low end only for a small / simple case (1b "Scale by store
+   size"), the high end only with a named reason (many items, no design, old custom code) — write the reason.
+   **Three totals**: Phase 1 · Optional · Phase 2, plus one line `Nếu các dòng Open được chốt theo dự kiến: +Xh` (the
+   expected hours of the Open rows, from their notes) so the reader sees the likely final size. Re-add the rows — sheet totals that differ from the row sum are a common mistake.
    Draft → final ETs often grow once client answers arrive (general setup 3h → 8h, an "app does it" item 0h → 8h).
 7. **Storefront password**: a store that has a password now (in development / pre-launch) is estimated as if it had
    none — it will be live without a password once the work is done. No ET for password-page templates, unlock steps
@@ -50,14 +55,17 @@ The first AI drafts came out 2.5–3.3× the dev's ET. The dev counts only the h
 - **Cheapest native design for custom items**: e.g. metaobject with web pages gives each entry its own URL (QR link,
   no search JS); theme cart-drawer logic before a paid validation app; cart note / attribute before a custom product.
 - **Never reuse a designer's ET (or an old quote) as dev ET.** The designer's hours are for the design; the dev only
-  sets the page up from existing sections: ~1h per page, a landing of ~10 sections ~2h. Re-estimate every reused
-  number from the current solution. QA hours are given by the tester — the agent doesn't estimate them.
+  sets the page up from existing sections: ~1h per page, a landing of ~10 sections ~2h (all sections L0–L1, see 1e).
+  Re-estimate every reused number from the current solution. QA hours are given by the tester — the agent doesn't
+  estimate them.
 - **Unclear item** (needs the client's answer before the work is known: status Open / "cần làm rõ") → **ET 0** + the
   question; write the solution we expect and "dự kiến Xh sau khi KH trả lời" in the internal note, never a guessed ET
   in the total. A row that has a clear default (status TBD) keeps the ET of that default.
 - **The Dev Note column is the scope** (it often says what is merged, free or already decided) — follow it.
 - **Keep what the dev missed, but say so** ("dev chưa tính"): customer segment for a discount, SEO meta entry, porting app scripts found in an app audit.
-- **Check**: AI total > 1.3 × the dev's total → re-walk every row with the rules above before sending.
+- **Check both directions**: AI total > 1.3 × or < 0.7 × the dev's total → re-walk every row with the rules above
+  before sending. Too low usually means a row was marked "native / theme" without checking the client's theme
+  version, a design element was missed, or volume (SKUs, locations, URLs) was ignored (section 3 "Volume").
 - **Comparing with a dev / BA proposal file**: go-live, QC, UAT, training and PM rows stay out of both totals (no
   go-live ET even when the file has one — never raise or add it). Also check the file before it reaches the client and
   list what to fix: broken formulas (`#REF!` / `#VALUE!`), totals ≠ row sum, question / default cells shifted to the
@@ -70,7 +78,7 @@ answers — the agent writes the WBS itself, the way BA does:
 1. **Reuse before build.** The brand already runs a Shopify store elsewhere (another market, Expansion Store in the
    same Plus org, sister brand) → base = clone that theme + its customizations, after an app / custom-code audit of
    that store (~3h); its features (configurator, bundles, filters) are reused, not rebuilt. Theme licences are per
-   store (client pays). Needs access to that store → assumption + question. Only when reuse is impossible → Eurus preset.
+   store (client pays). Needs access to that store → assumption + question. Only when reuse is impossible → a preset of the theme fixed in `proposal-framework.md` 1.3 (no source names one → ask; Eurus only when the operator confirms).
 2. **Sections** (the team's proposal layout): A Platform & apps · B Store setup · C Catalog & data migration ·
    D Theme & design · E Payment, shipping & orders · F Development (custom) · G QC / UAT / training / PM (no ET, inside
    the +20 %; no go-live row) · H Post-launch: warranty, monthly retainer (quoted separately, no ET) · I Project &
@@ -101,6 +109,7 @@ answers — the agent writes the WBS itself, the way BA does:
 A custom row has no fixed ET: read the requirement, compare it with what the theme already does (docs + schema),
 give it a level, and take the ET of that level. Write the level and its reason in the row's internal note, e.g.
 `L2: Eurus has no Track-order icon in the header`, so the reviewer sees where the number comes from.
+The Eurus examples below (header, finder) show the method; on another theme compare with that theme's FEATURES.md.
 - **L0 Setup**: matches an existing setting / section / layout → configure only.
 - **L1 CSS / reuse**: size, colour, spacing, show / hide, order; or code reused from the client's other store.
 - **L2 Extend**: a new block / setting / small logic on an existing section.
@@ -118,7 +127,7 @@ highlight, CTA button; mega menu Simple / Tree ≤ 4 levels / Banner / Product /
 | L3 | New open behaviour (full-screen drawer with tabs, sliding panels), > 4 levels, menu per customer group / market, dynamic data | 3–6h; several points → one row each |
 
 **Product finder / configurator** (Eurus: Quiz section — steps, scored matches, 1–5 results, add all to cart, email
-step; Shop by attribute — one product option, ≤ 12 tabs; collection filters on metafields via Search & Discovery)
+step; Shop by attribute [Eurus 10.4.1+] — one product option, ≤ 12 tabs; collection filters on metafields via Search & Discovery)
 | Level | Signs in the requirement | ET |
 |---|---|---|
 | L0 | Few questions / products, ≤ 5 results → Quiz section; or one attribute → Shop by attribute / metafield filter | 1–2h + mapping products |
@@ -127,6 +136,36 @@ step; Shop by attribute — one product option, ≤ 12 tabs; collection filters 
 | L3 | Kit builder (bundle + accessories), "my vehicle" memory, fit badge on PDP / collection, add a whole kit to cart | ~32h + data import 4h → High option / Phase 2 |
 Size signs: number of brands / models / SKUs (Quiz mapping only for few products), what the result is (a few
 products, a filtered list, a kit in the cart), who supplies the fitment data and in which format (missing → question).
+
+## 1e. From a design (Figma) to rows
+The team rule "page built from a custom design 1–2h per page" is the page SET-UP when every section of the page maps
+to an existing theme section (L0 / L1). Sections that don't map are extra rows by level (1d). One way for every page:
+1. **Inventory the file** (read only) with the agent's Figma API token (`.env`, loaded by the scripts; never read or
+   print it), scripts in `.claude/skills/sda-figma-build/figma-theme/scripts/figma/`:
+   - whole file, pages + top frames: `node <dir>/fetch-node.js "https://www.figma.com/design/<fileKey>/<name>" 2 > jobs/<JOB>/figma/file.json`
+   - frames inside a section: `node <dir>/fetch-node.js "<file url>?node-id=<section id with ->" 1`
+   - one PNG per frame: a list file of `key|<url with node-id>` lines → `node <dir>/render-images.js <list> jobs/<JOB>/figma 0.5`
+     (tall pages: scale 0.25–0.5); section detail: `fetch-node.js "<url with node-id>"` (full depth, one section).
+   429 → the scripts switch tokens; all tokens limited / 403 → `- Cần bổ sung: quyền xem file Figma cho token của
+   agent`. The Figma MCP tools are only a fallback when the token path fails. Save the list (`jobs/<JOB>/design-inventory.md`: frame · link with
+   node-id · desktop / mobile · page it belongs to) so a reviewer can re-open the same frames.
+   Frame names that don't match the content (a "PDP" frame showing a collection) → go by the content, list the
+   mismatch as a note.
+2. **Per frame, list the sections top to bottom** and map each to a theme section / block of the client's theme and
+   version (`themes/<theme>/FEATURES.md`, reference order in `proposal-framework.md` 1.3) with a level:
+   | Section in the design | Theme section / block | Level | Why |
+   L0 = same layout, settings only · L1 = CSS / small restyle · L2 = new block / setting / small logic · L3 = new
+   behaviour or data (1d). The page row = set-up 1–2h (middle 1.5h; 1h when all L0) + the L2 / L3 sections as their own
+   rows (or summed in the page row with the breakdown in the note). Shared parts (header, footer, product card) are
+   counted once, in their own row, not in every page.
+3. **Coverage**: list the pages / states the WBS needs that have NO frame (mobile, mega menu, cart / drawer, search,
+   account, blog, empty / error states). Each → the theme's default template at the set-up hours, note
+   `chưa có design — re-ET khi có design`, and one question for the client / designer.
+4. **Desktop only** (no mobile frames): + 0.5h per page for the responsive layout the dev proposes, + 1h per L2 / L3
+   section whose mobile behaviour isn't obvious (carousel → stack, tabs → accordion, sticky bars). Say it in the
+   assumptions. (ước lượng — log the real numbers in `calibration.md`.)
+5. Design items that need data or logic the store doesn't have (stock by location, delivery cut-off, "pairs well
+   with", badges from metafields) are solution rows first (solution-patterns), then ET — never "styling".
 
 ## 2. Ask before giving a number
 - Business: B2C / B2B / both, markets, languages, currencies, tax incl / excl, POS, plan (Basic / Grow / Advanced / Plus).
@@ -256,6 +295,18 @@ estimates — write `(ước lượng)` after the ET and log the team's real num
 | Optional SEO pass (only when the client wants SEO guaranteed) | ~+20h, optional line |
 | Core Web Vitals | check after go-live (28 days real-user data), fixes estimated then |
 
+**Volume** — the values above are for a store of ~500–1,500 products / URLs. Scale by the real counts (from the
+source store, the migration quote or the WBS) and write the count in the note. (ước lượng until the team confirms;
+log real numbers in `calibration.md`.)
+| Work | ≤ 1k | 1k–5k | 5k–10k | > 10k |
+|---|---|---|---|---|
+| 301 redirects (products + collections + pages + blog URLs) | 4h | 5h | 6h | 8h + a script / app for patterns |
+| Attribute → metafield / variant mapping (per attribute set, not per product) | 1h per set | 1.5h per set | 2h per set | 2h per set + a bulk tool |
+| Trial import + fix rounds (Matrixify / CSV), each round | 0.5h | 1h | 1.5h | 2h |
+| Meta titles / descriptions check | 2h | 3h | 4h | sample check + template rules |
+Count the import rounds (usually 2: trial + final). Shopify limits to check at volume: 2,048 variants and 3 options
+per product, metafield / metaobject definition limits, bulk import speed (large files → overnight runs).
+
 **B2B (Shopify native)**
 | Work | ET |
 |---|---|
@@ -296,7 +347,7 @@ App removal / tracking scripts are the merchant's part. Target Core Web Vitals, 
 |---|---|
 | Small theme tweak (filter apply button, active-filter chips, title clamp, label position, one-open tabs, cart drawer style) | 0.5–1h each |
 | Sort out-of-stock last, banner scheduling, vertical full-size gallery | 1–2h each |
-| Sub-collection page from the collection-list section (≤ 50 collections) | 2.5h; > 50 → new section 3.5h |
+| Sub-collection page from the collection-list section (Eurus: ≤ 16 collections per section) | 2.5h; more → several sections on the page, or a new section 3.5h |
 | Integrate client-provided code + restyle | 3h (copy as is ≈ 1h) |
 | Gift message via cart note | 1h |
 | Product add-on upsell (tabs + carousel, child quantity, cart `parent`) | 8h (UI 4 + logic 4) |
@@ -309,6 +360,34 @@ App removal / tracking scripts are the merchant's part. Target Core Web Vitals, 
 | Same, full configurator (metaobjects, step selector, add a kit to cart) | ~32h + data import 4h — High option / Phase 2 |
 | Custom carrier API app (create shipment, tracking) | 16h — Optional fallback; + live rates at checkout (Carrier Service) ~24h |
 | Online ↔ offline loyalty / POS sync via the POS API | ~40h — Phase 2 |
+
+### 3b. Integrations and custom apps (ERP, CRM, POS, WMS, loyalty, middleware)
+Never a guessed package number and never pushed to "TBC" when the WBS already lists the integration rows. Size every
+row with the frame below. **Hours come from the backend dev / lead** — the agent fills the breakdown (what is in
+the row) and leaves the hour cells empty until a team number exists. Rows without a number: ET column empty (not 0),
+status `Open`, note `chưa ET — chờ dev backend`, and the totals show a separate line
+`Integration: chưa ET (N dòng)` — never inside the dev total, never an AI number.
+1. **Shared base** (once per custom app): app framework + Shopify auth / scopes · database + config store · job queue,
+   scheduler, retry and idempotency (no duplicate orders / products) · logging, admin screen (log, resend, mapping) ·
+   hosting + domain + fixed outbound IP when the other side whitelists IPs · monitoring / alerts · deploy pipeline.
+2. **Per flow** (one row each): entity (orders, products, stock, prices, customers, points, refunds…) · direction
+   (Shopify → system, system → Shopify, both) · transport (SFTP file, SOAP, REST, webhook, DB) · format and mapping
+   size (number of fields, codes to map: payment / tax / location / UOM) · trigger and frequency (real time, every
+   N min, nightly full + delta) · volume per day · error cases (rejects, partial files, reruns) · who owns the data.
+3. **Per flow, the parts to size**: mapping spec with the other system's team · build · test data from the other
+   system · end-to-end test / UAT with that team · cut-over (first full load, switch-off of the old connector).
+| Part | What drives the size | Hours |
+|---|---|---|
+| Shared base of the custom app | parts in item 1 the project needs | team |
+| Flow, file-based (SFTP CSV / XML), one entity, one direction | fields to map, frequency, error handling | team |
+| Flow, API (SOAP / REST), one entity, one direction | auth, paging, rate limits, delta logic | team |
+| Two-way sync of the same entity | conflict rule (who wins), loop prevention | team |
+| Hardware / device integration (scanner, label printer, POS device) | devices, drivers, printer language (ZPL / HTML) | team |
+| Mobile app / headless rebuild against an app's API | screens, API coverage of the app | team |
+| Discovery (spec, mapping sessions with the other team) | number of systems × flows | 8–10h (team rule), own row |
+4. Ask, per system: API / file spec and sample files, test environment, who on the client side owns it, the old
+   connector's spec (keep the mapping as-is when the other system can't change).
+5. Prefer an existing connector app (by features) before a custom flow; write the comparison in the row.
 
 **Audits**
 - Types: code audit, full audit, express, speed-up. Full audit = usability + console errors + code / theme vs standard
@@ -350,7 +429,36 @@ App removal / tracking scripts are the merchant's part. Target Core Web Vitals, 
     (VNPAY, MoMo, OnePay; the client signs the merchant contract); bank transfer with auto-confirmed QR needs a
     specific app — otherwise static QR + manual confirm; carriers (Viettel Post, GHN, GHTK) via connector apps;
     VAT-inclusive prices, e-invoice issued outside Shopify; Vietnamese notification templates.
+  - Singapore: GST 9 % shown inclusive on B2C prices; address = 6-digit postal code, no state; local wallets / PayNow
+    via Shopify Payments or a gateway app (check what Shopify Payments SG supports today); carriers and same-day /
+    time-slot delivery via apps; English notifications. (check each on help.shopify.com before writing it as a fact)
+  Other countries: write the same 4 lines (tax display, address, gateways, carriers) from help.shopify.com before the ET.
+- **Regulated products** (alcohol, tobacco / vape, CBD, supplements, weapons): age gate on the storefront (theme
+  popup = display only, no ID check; a real check needs an app or the carrier's ID-on-delivery) · sale / delivery hour
+  limits from the client's licence (ask) · payment provider rules for that product type (Shopify Payments / gateway
+  acceptable-use — check) · ad / feed policies (Google Merchant Center, Meta) per country · legal text on PDP / cart.
+  Each point = a row or an assumption, never skipped.
+- **POS with several outlets**: number of locations (POS Pro fee is per location below Plus — check the price) ·
+  staff count vs the plan's staff-account limit (POS-only staff / PIN logins don't need a full account — check) ·
+  hardware per outlet (reader, printer, scanner, cash drawer; supported list) · inventory per location + transfers ·
+  pickup in store and local delivery per location · order routing · receipts and tax at the counter · loyalty /
+  gift card at POS (the app's POS extension) · returns / exchanges across channels · who sets up each outlet (client
+  or BSS: rows per outlet group). The location limit per plan → check before the plan choice.
+- **Plan limits that change the solution** — verify each on help.shopify.com / the pricing page on the day of the ET
+  and link it; never from memory:
+  | Need | Below Plus | Plus |
+  |---|---|---|
+  | Staff accounts | capped per plan (Advanced has the highest cap) | unlimited |
+  | Checkout UI on information / shipping / payment steps | no (thank-you / order status pages only) | yes |
+  | Shopify Functions in a custom (private) app | no — only through public apps | yes |
+  | Combined Listings (sibling products as one listing) | no — sibling links via metafields + theme | yes |
+  | Expansion stores, Launchpad, B2B at scale | no / limited | yes |
+  | Third-party calculated shipping rates, custom reports, per-market product pricing | depends on the plan (check) | yes |
+  | POS Pro | paid per location | included (check the limit) |
+  A requirement that needs a Plus-only feature on a lower plan → solution row says so: app that does it, reshape,
+  or the plan upgrade (with its monthly cost) — never a silent custom build that the plan can't run.
 
 ## 5. Calibration
 When the team's final presale ET for an item differs from these values, append a line to
-`state/et-calibration.md` (`… | presale | <row> | ref <X>h | team <Y>h | <why>`) — same rule as SKILL.md section 7.
+`calibration.md` in this folder (kind `presale`, AI / dev / actual hours) — same rule as SKILL.md section 7.
+Read it before a presale ET; a row type off in the same direction ≥ 3 times → use the corrected value and say so.

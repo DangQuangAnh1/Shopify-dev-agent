@@ -32,6 +32,10 @@ export const DEFAULTS = {
     allowedDomains: [
       'pms.bssgroup.vn', 'admin.shopify.com', 'dev.shopify.com', 'accounts.shopify.com', '*.myshopify.com',
       'storage.crisp.chat', 'drive.google.com', 'support.omnithemes.com', 'help.shopify.com',
+      // read-only evidence for ETs: Theme Store / App Store listings, Xtra vendor docs (CLAUDE.md: /someoneyouknow/ only)
+      'themes.shopify.com', 'apps.shopify.com', 'intercom.help',
+      // plan / POS pricing pages and the store-migration service's pricing (presale ETs cite them)
+      'www.shopify.com', 'shopify.com', 'litextension.com', 'www.litextension.com',
     ],
     // Shopify admin areas the agent must never open (money, orders, customers, store settings, apps, bulk edit).
     blockedAdminPaths: [
