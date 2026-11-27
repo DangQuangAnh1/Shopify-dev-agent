@@ -12,3 +12,4 @@ workspaces/
 output/
 stores/*
 project.local.json
+config/team.json

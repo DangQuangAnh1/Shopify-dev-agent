@@ -38,18 +38,40 @@ newjob() { # $1 = theme id the work dir was pulled from
 approve() { echo "{\"code\":\"$1\",\"approvedBy\":\"Reviewer\"}" > "$APPR/$KEY.json"; }
 DEPLOY="$ROOT/scripts/deploy-approved.sh"; PACK="$ROOT/scripts/review-pack.mjs"
 
-# review-pack output
+# review-pack output (HTML only — fast)
 newjob 111
-out="$(node "$PACK" "$W")"; code="$(node "$PACK" "$W" --hash-only)"
+out="$(node "$PACK" "$W" --no-pdf --title "Thêm class sub")"; code="$(node "$PACK" "$W" --hash-only)"
 [[ "$code" =~ ^[0-9a-f]{12}$ ]] && ok || bad "review code must be 12 hex (got $code)"
 [[ "$out" == *"$code"* ]] && ok || bad "review-pack output should print the code"
 grep -q "Mã review: <strong>$code</strong>" "$J/review.html" && ok || bad "review.html must end with the review code"
-grep -q 'background-color:#ffebe9[^>]*>- ' "$J/review.html" && grep -q 'background-color:#dafbe1[^>]*>+ ' "$J/review.html" && ok || bad "review.html must colour removed (red) and added (green) lines"
-grep -q '>    2</span>' "$J/review.html" && ok || bad "review.html must show line numbers"
+grep -q '<tr class="del">' "$J/review.html" && grep -q '<tr class="add">' "$J/review.html" && ok || bad "review.html must mark removed (red) and added (green) rows"
+grep -q 'data-o="2" data-n=""' "$J/review.html" && grep -q 'data-o="" data-n="2"' "$J/review.html" && ok || bad "review.html must carry old/new line numbers (gutter)"
 grep -q 'snippets/x.liquid' "$J/review.html" && ok || bad "review.html must name the file"
 grep -q '&lt;p class' "$J/review.html" && ok || bad "review.html must escape HTML"
-grep -q 'Code mới để copy — thay cho dòng đỏ 2' "$J/review.html" && ok || bad "copy block must say where it goes"
-grep -q '^<pre>  &lt;p class="sub"&gt;{{ a }}&lt;/p&gt;</pre>$' "$J/review.html" && ok || bad "copy block must be clean (no numbers, no +/-)"
+grep -q 'Code mới để copy' "$J/review.html" && bad "no separate copy block any more (the diff itself copies clean)" || ok
+grep -qF '<td class="tx">  &lt;p class=&quot;sub&quot;&gt;{{ a }}<wbr>&lt;/p&gt;</td>' "$J/review.html" && ok || bad "added line text must be the code only (no line number, no +/- sign)"
+cp "$W/snippets/x.liquid" "$TMP/x.keep"; printf '.a-b-c{color:red;width:1px}\n' >> "$W/snippets/x.liquid"
+node "$PACK" "$W" --no-pdf >/dev/null
+grep -qF '<span class="nw">a-b-c</span>' "$J/review.html" && grep -qF 'color:red;<wbr>' "$J/review.html" && ok || bad "long lines must wrap after ; , } only, never inside a-b-c names"
+cp "$TMP/x.keep" "$W/snippets/x.liquid"; node "$PACK" "$W" --no-pdf --title "Thêm class sub" >/dev/null
+grep -q 'Thêm class sub' "$J/review.html" && ok || bad "review page must show the --title"
+grep -q 'Reviewer kiểm tra' "$J/review.html" && ok || bad "review page must have the reviewer checklist"
+grep -q 'chưa push' "$J/review.html" && ok || bad "a code review must say the code is not pushed yet"
+# --pushed: commit of code already on a theme (draft push / low-risk live push / deploy)
+node "$PACK" "$W" --no-pdf --pushed draft >/dev/null
+grep -q 'Commit — ' "$J/review.html" && grep -q 'đã push lên theme 111 (draft)' "$J/review.html" && ok || bad "--pushed must title the PDF Commit and name the theme"
+grep -q 'chưa push' "$J/review.html" && bad "--pushed must not say 'chưa push'" || ok
+grep -q 'Mã commit: <strong>' "$J/review.html" && ! grep -q 'Mã review' "$J/review.html" && ok || bad "--pushed must not print 'Mã review' (the watcher reads that label)"
+[ "$(node "$PACK" "$W" --hash-only)" = "$code" ] && ok || bad "--pushed must not change the code hash"
+node "$PACK" "$W" --no-pdf >/dev/null   # back to a review page for the PDF checks below
+[ ! -f "$J/review.pdf" ] && ok || bad "--no-pdf must not write a PDF"
+# PDF (the file linked on PMS as "Commit: <Drive link>"); skipped when Playwright's Chromium is missing
+if node -e "import('playwright').then(p=>p.chromium.launch()).then(b=>b.close()).catch(()=>process.exit(1))" 2>/dev/null; then
+  last="$(node "$PACK" "$W" | tail -1)"
+  [ "$last" = "$J/review.pdf" ] || [ "$(cd "$(dirname "$last")" && pwd)/review.pdf" = "$J/review.pdf" ] && ok || bad "last line must be the PDF path (got $last)"
+  head -c 4 "$J/review.pdf" | grep -q '%PDF' && ok || bad "review.pdf must be a PDF"
+  [ "$(node "$PACK" "$W" --hash-only)" = "$code" ] && ok || bad "making the PDF must not change the review code"
+fi
 
 # 1. no approval → refused, no push
 rm -f "$APPR/$KEY.json"; : > "$STUB_LOG"

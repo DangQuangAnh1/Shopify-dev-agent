@@ -53,6 +53,8 @@ their own flow (`/xu-ly`, `/xu-ly-dev`).
 | **Questions / how-to from the customer** (no change asked, often "Access: no") | "Customer questions" below |
 | **Dev task**: build / change a section or page from Figma, new section / metafield / metaobject feature; task of a `dev.projects` prefix | `/xu-ly-dev` (skill **sda-dev-task**, `.claude/skills/sda-core/SKILL.md`) |
 | **Project mode** (`project.local.json` exists: agent cloned inside a theme project repo) — any request. Agent folder inside a theme repo but no `project.local.json` yet → first run: setup + `theme-guide.md`, ask Ánh for the dev theme (skill **sda-core** "Project mode") | `/xu-ly-dev`, edit the project in place, no push / commit (skill **sda-core** "Project mode") |
+| **Speed optimize** ("tối ưu tốc độ", "tăng điểm pagespeed", "pass CWV / Core Web Vitals", a pagespeed.web.dev link) | skill **speed-optimize** (`.claude/skills/speed-optimize/SKILL.md`, tool `tools/perf.mjs`; project mode → its "Project mode" part) |
+| **Project / presale ET** (whole build, migration, B2B setup, audit, proposal / WBS, "ET project") | skill **estimate** → `presale-flow.md` (analysis + ET only, never change a store or theme) |
 | **Custom app / checkout extension / Shopify Functions** | `/xu-ly-dev` → plan for BA only (skill **sda-app-plan**), no app deploy |
 
 ## Language
@@ -157,8 +159,10 @@ State in the reply which rule was used, e.g. `Theme: <link> (live)` or `(draft, 
 - Only two things stop a push: exit 5 (wrong theme) and exit 3 (store changed since the pull → pull again, re-apply).
 
 # Live code review (code changes on a LIVE theme)
-1. Keep the change in `jobs/<JOB>/work` (don't push). `node scripts/review-pack.mjs jobs/<JOB>/work` → writes
-   `jobs/<JOB>/review.html` (each file: line numbers with `-` old / `+` new lines) and prints the review code.
+1. Keep the change in `jobs/<JOB>/work` (don't push). `node scripts/review-pack.mjs jobs/<JOB>/work --title "<what changes for the user>" --task <TASK>#<CMT>` → writes
+   `jobs/<JOB>/review.html` + `review.pdf` (review box, reviewer checklist, one framed diff per file; copying a diff gives
+   clean new code) and prints the review code, the PDF path on the last line. Code already on a theme → `--pushed draft|live`
+   (title "Commit", no "Mã review"). `--no-pdf` = HTML only. (Needs docs/sda-zip-integration.patch; before it, only review.html.)
 2. Reply on the [Request] (template header as usual) — the reviewer reads everything here:
    ~~~
    [Opus 5.5]: 12 min — Review code to Trần Hữu Kiên
@@ -271,6 +275,8 @@ allowed-tools list matches; only the commands above + git/grep/cp/mkdir/ls/cat/h
    "error" or check the preview HTML for the new CSS before taking screenshots.
 
 # Reply template (result.md) — short, Vietnamese
+Detailed writing rules (structure, CS notes, PMS HTML, ET block, check before sending) and standard answers to recurring
+questions: skill **pms-reply**. This template wins where they differ.
 ~~~
 [Opus 5.5]: 15 min — PM review to Trần Hữu Kiên   ← bold + red: model + minutes + the status you set → the person you assign
 Theme: <editor link> (live | draft)

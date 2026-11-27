@@ -1,6 +1,6 @@
 ---
 name: estimate
-description: How to write the ET (time estimate) in a PMS reply for Eurus / Maximize theme work — per point, cheapest path first, only the asked scope, from a standard table of work types. Use whenever a reply contains "- ET:" — feasibility checks ("check khả thi", "làm được không"), "ET", custom-code answers in Q&A, bulk data plans, bug reports without access.
+description: How to write the ET (time estimate) in a PMS reply for Eurus / Maximize theme work — per point, cheapest path first, only the asked scope, from a standard table of work types. Use whenever a reply contains "- ET:" — feasibility checks ("check khả thi", "làm được không"), "ET", custom-code answers in Q&A, bulk data plans, bug reports without access — and for a project / presale high-level ET (store build, migration, B2B setup, audit, proposal / WBS) via presale-flow.md.
 ---
 
 # ET (time estimate)
@@ -8,6 +8,12 @@ description: How to write the ET (time estimate) in a PMS reply for Eurus / Maxi
 ET = the time to deliver the change **with the agent**: agent run + human review of the result + steps the agent
 cannot do (a person sets them by hand). Never the time a dev would need coding by hand.
 Not counted: what the merchant does (install apps, enter product / metaobject data, translate content, create discounts).
+
+**Project / presale ET** (whole store build, theme or platform migration, B2B setup, store setup, audit, proposal /
+WBS) is team dev hours, not agent time → follow `presale-flow.md` (steps + reply), `solution-patterns.md` (solution per
+wish, BEFORE the ET), `proposal-framework.md` (structure, catalogue, xlsx via `proposal-xlsx.mjs`) and `presale.md`
+(numbers) in this folder instead of the table below. Eurus native features: `themes/eurus/FEATURES.md`.
+A client / BA sheet that needs AI ET columns → a COPY via `sheet-copy.mjs` (never the original).
 
 ## 1. Process
 1. **Split like the request.** One line per point the request numbers, and one line per part it asks to be estimated

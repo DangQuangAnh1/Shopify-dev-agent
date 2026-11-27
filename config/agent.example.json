@@ -19,7 +19,8 @@
   },
   "pms": {
     "baseUrl": "https://pms.bssgroup.vn",
-    "agentAccountName": "BOT X.XS - Theme Support"
+    "agentAccountName": "BOT X.XS - Theme Support",
+    "agentAliases": []
   },
   "humanFallback": {
     "default": "Trần Hữu Kiên",

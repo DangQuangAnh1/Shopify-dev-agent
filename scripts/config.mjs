@@ -48,7 +48,7 @@ export const DEFAULTS = {
   // maxThemes: refuse to create a REF theme when the dev store already has this many (0 = no limit).
   devStore: { store: 'kizchann', refPrefix: 'REF ', maxThemes: 0 },
   drive: { resultsFolderId: '1sXOVQRZvRIIm4DxZyuIGDZ_QddlGCABb' }, // "ScreenShot - KienTH"
-  pms: { baseUrl: 'https://pms.bssgroup.vn', agentAccountName: 'BOT X.XS - Theme Support' },
+  pms: { baseUrl: 'https://pms.bssgroup.vn', agentAccountName: 'BOT X.XS - Theme Support', agentAliases: [] }, // aliases = old account names
   humanFallback: { default: 'Trần Hữu Kiên', byProject: {} },
 };
 

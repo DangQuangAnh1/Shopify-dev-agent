@@ -26,6 +26,8 @@ Script: `node .claude/skills/sda-pm/scripts/pm.mjs <cmd>` (run from the agent fo
    | `support` | PMS `[Request]` support task | `/xu-ly` (project mode: `/xu-ly-dev`) |
    | `theme-update` | update theme version | skill theme-update |
    | `app-plan` | custom app / checkout / Functions | sda-app-plan (plan only) |
+   | `ui` | speed: "tối ưu tốc độ", PageSpeed / CWV, a pagespeed.web.dev link | skill speed-optimize (project mode: its "Project mode" part) |
+   | `question` | project / presale ET: whole build, migration, B2B setup, audit, proposal / WBS, "ET project" (analysis + ET + proposal xlsx in `jobs/<JOB>/`, no store / theme edit) | skill estimate → `presale-flow.md` |
    | (agent itself) | change the agent's skills / scripts / rules | type `change`, files under the agent folder |
    Unclear between two → pick the stricter one (`ui` > `change` > `question`). A "question" that turns into an edit →
    stop, `pm.mjs start` a real job first.

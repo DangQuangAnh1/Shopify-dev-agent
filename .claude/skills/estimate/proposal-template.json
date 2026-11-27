@@ -1,0 +1,50 @@
+{
+  "title": "BSS x <Client> | High-level Proposal — <project type: new store / migration / B2B / revamp>",
+  "lang": "en",
+  "overview": {
+    "summary": "<2–3 sentences: what we build, on which plan / theme, Phase 1 total, the 1–2 decisions the client must make>",
+    "overview": "<client, business, current platform / store, what they want>",
+    "purpose": "<goal + priority: cost first / quality first; deadline>",
+    "timeline": "<optional: milestones; otherwise filled from the totals>"
+  },
+  "estimation": { "pmPct": 20, "deviation": "±30%", "discovery": 0, "rate": null },
+  "assumptions": [
+    "Shopify plan, theme licence and monthly app fees are paid by the client to the vendors.",
+    "The client provides product data, images, legal texts and translations.",
+    "Rows marked TBD use our default answer until the client answers."
+  ],
+  "outOfScope": ["<item the client asked for that we don't do, + why / who does it>"],
+  "clientActions": ["<data, accounts, contracts, approvals the client must provide, with the step they block>"],
+  "access": ["Shopify store: collaborator access (themes, apps, settings)", "<other system: what access and why>"],
+  "apps": [
+    { "group": "General solution" },
+    { "name": "Shopify plan", "purpose": "<plan + why>", "cost": "<USD>", "scheme": "per month" },
+    { "name": "Eurus theme", "purpose": "Theme licence", "cost": "<USD>", "scheme": "one time" },
+    { "group": "3rd-party apps" },
+    { "name": "<app>", "purpose": "<what it solves>", "link": "https://apps.shopify.com/<app>", "cost": "<0 – X>", "scheme": "per month" }
+  ],
+  "rows": [
+    { "group": "A. Platform & apps", "id": "A1", "item": "<item>", "requirement": "<client words>", "source": "<brief / RC Q1 / comment date>", "scope": "<deliverable>", "type": "Supported", "solution": "<what + where => decision>", "app": "", "p1": 0, "status": "Confirmed", "note": "L0: <basis of the number>" },
+    { "group": "B. Store setup", "id": "B1", "item": "<item>", "requirement": "<client words>", "source": "", "type": "Supported", "solution": "<Shopify settings: … => …>", "p1": 0, "status": "TBD", "question": "<question with a menu of answers>", "default": "<our native, minimal default>", "why": "<what changes with the answer>" },
+    { "group": "C. Catalog & data migration", "id": "C1", "item": "<item>", "requirement": "<client words>", "type": "Supported", "solution": "<CSV / Matrixify / migrator => …>", "p1": 0, "status": "Pending data", "self": "<Yes / Partly / No — what the client does>" },
+    { "group": "D. Theme & design", "id": "D1", "item": "<page / section>", "requirement": "<client words>", "type": "Supported", "solution": "<Eurus section / setting => …>", "p1": 0, "status": "Confirmed" },
+    { "group": "E. Payment, shipping & orders", "id": "E1", "item": "<item>", "requirement": "<client words>", "type": "App", "solution": "<provider's app => …>", "app": "<app (cost)>", "p1": 0, "status": "Client-owned", "self": "Client signs the provider contract" },
+    { "group": "F. Development (custom)", "id": "F1", "item": "<feature>", "requirement": "<client words>", "type": "Customize", "solution": "Option 1: <how> (+/−) · Option 2: <how> (+/−) => Option <n> is preferred", "p1": 0, "optional": 0, "status": "Open", "question": "<question>", "default": "<default>", "why": "<why>", "note": "L2: <reason>" },
+    { "group": "G. QC / UAT / training / PM", "id": "G1", "item": "QC, UAT, user guide, PM", "type": "Supported", "solution": "Included in the 20 % PM / QA / QC / BA — no separate ET", "status": "Confirmed" },
+    { "group": "H. Post-launch", "id": "H1", "item": "Warranty / retainer", "type": "Supported", "solution": "Warranty per Overview; monthly support quoted separately", "status": "Confirmed" },
+    { "group": "I. Project", "id": "I1", "item": "Decision makers, deadline, budget", "type": "Merchant", "solution": "—", "status": "Open", "question": "Who approves the proposal, and is there a target launch date / budget range?", "default": "One approver; launch date set after the final quote.", "why": "Plans the phases and the team." }
+  ],
+  "questions": [],
+  "matrices": [
+    {
+      "name": "Decision matrix",
+      "title": "Decision matrix — <choice>",
+      "columns": ["Criteria", "Option 1: <name>", "Option 2: <name>"],
+      "rows": [["Cost (one time / monthly)", "", ""], ["Effort (h)", "", ""], ["Speed / maintenance", "", ""], ["Risk", "", ""]],
+      "verdict": "<Option N, because …>"
+    }
+  ],
+  "gap": [{ "area": "<area>", "current": "<today>", "target": "<on Shopify>", "gap": "<what is missing>", "action": "<row ID>" }],
+  "appAudit": [{ "app": "<app>", "purpose": "<what it does>", "inUse": "<Yes / No>", "decision": "Keep", "replacement": "<Eurus setting / native feature, or reason>", "cost": "<USD>", "note": "" }],
+  "brief": "<paste the client's brief / requirement text as received>"
+}

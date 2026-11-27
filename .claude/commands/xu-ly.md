@@ -83,6 +83,9 @@ No extra steps. Note the start time. Log every step to `jobs/<TASK>-<CMT>/timeli
 4. **Status → PM review** (agent must still be assignee); close the Log time popup that PMS opens again (X).
 5. **Then Assignee → author of the [Request] comment** — also when the reply is a question or "Cần dev check".
    Only environment problems (CLI/rclone/Chrome/2FA) go to `humanFallback` (CLAUDE.md "Questions via PMS").
+   `config/team.json` exists (shifts per project) → the assignee + status come from
+   `node scripts/team.mjs route --job jobs/<JOB> --role pmReview|testing|reviewCode|devCheck` (one JSON line: assignee,
+   status, why) — a person the request itself names still wins. No team.json → the rule above.
 6. Save `git diff` to `fix.diff`, update `state/processed.json`, close tabs you opened.
 7. **Learn from this task** (skill sda-learnings, sections 2a + 2): one row in `knowledge/projects/<prefix>/index.md`;
    a lesson only when something was non-obvious (a cause that took investigating, a fix that failed first, a theme /

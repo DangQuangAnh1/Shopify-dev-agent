@@ -1,0 +1,6 @@
+{
+  "_source": "vendor commit 6362f0c85 [Scrum-187] update video hero layout (10.1.0). video-with-text video_desktop_height lost the \"70\" option (70% screen height, 70vh); the remaining values are aspect ratios, \"natural\" (default) and \"100\" (full screen). No 70vh equivalent: map to the default \"natural\" and mention the look change in the report.",
+  "sectionSettings": [
+    { "sectionType": "video-with-text", "from": "video_desktop_height", "to": "video_desktop_height", "values": { "70": "natural" } }
+  ]
+}

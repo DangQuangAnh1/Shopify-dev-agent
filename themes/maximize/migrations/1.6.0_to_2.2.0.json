@@ -1,0 +1,23 @@
+{
+  "globalSettings": [
+    { "from": "header_background", "to": null },
+    { "from": "header_background_gradient", "to": null },
+    { "from": "header_text", "to": null },
+    { "from": "header_line_and_border_color", "to": null },
+    { "from": "header_heading_highlight", "to": null },
+    { "from": "header_background_dark", "to": null },
+    { "from": "header_background_gradient_dark", "to": null },
+    { "from": "header_text_dark", "to": null },
+    { "from": "header_line_and_border_color_dark", "to": null },
+    { "from": "header_heading_highlight_dark", "to": null },
+    { "from": "enable_product_compare", "to": null },
+    { "from": "maximum_product_compare", "to": null }
+  ],
+  "blockSettings": [
+    { "blockType": "collection_link", "from": "background_color_light", "to": null },
+    { "blockType": "collection_link", "from": "text_light", "to": null },
+    { "blockType": "collection_link", "from": "background_color_dark", "to": null },
+    { "blockType": "collection_link", "from": "text_dark", "to": null },
+    { "blockType": "qty_and_buy_buttons", "from": "box_type", "to": null }
+  ]
+}

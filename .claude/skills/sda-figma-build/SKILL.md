@@ -79,6 +79,11 @@ the store has a password). Viewports: desktop `1440x900`, mobile `390x844` (or t
    no computed-style / gap checks this round (`"figmaCompare": {"status": "skipped", "reason": "password"}`).
 2. Layout by vision: Figma PNG vs site PNG per section and device, scoped by `test-scope.md` (ignore real-data
    differences, font antialiasing, mock content). Flag only what a tester would reopen.
+   Compare sheet (proof for verifier / review / handoff): `jobs/<JOB>/figma/compare-<device>.json` =
+   `[{"label": "<section>", "figma": "<Figma png>", "live": "<site png>"}]` in page order →
+   `node .claude/skills/sda-figma-build/figma-theme/scripts/setup/compare.js --list jobs/<JOB>/figma/compare-<device>.json --out jobs/<JOB>/compare-<device>`
+   → Read every sheet (a missing shot shows as a red box). Viewport shots only (password store, Chrome preview) →
+   `node .claude/skills/sda-figma-build/figma-theme/scripts/setup/stitch.js jobs/<JOB>/<page>-<device>.png <shot1> <shot2> … [--last-offset <px>]`.
 3. Computed styles: write `jobs/<JOB>/figma/checks-<device>.json` from **Figma** values only (color, background,
    font-size/weight/style, text-transform), run `check-computed-style.js <store> <dev_id> <path> jobs/<JOB>/figma/checks-<device>.json "" <viewport> "<previewParams>"`.
 4. Gaps of repeated items (cards, logos): `measure-gap.js <store> <dev_id> <path> <sectionKey> "" <viewport>`; trust it only

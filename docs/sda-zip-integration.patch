@@ -1,0 +1,770 @@
+diff --git a/.claude/commands/xu-ly.md b/.claude/commands/xu-ly.md
+index a2b8d27..4f65941 100644
+--- a/.claude/commands/xu-ly.md
++++ b/.claude/commands/xu-ly.md
+@@ -81,6 +81,9 @@ No extra steps. Note the start time. Log every step to `jobs/<TASK>-<CMT>/timeli
+ 4. **Status → PM review** (agent must still be assignee); close the Log time popup that PMS opens again (X).
+ 5. **Then Assignee → author of the [Request] comment** — also when the reply is a question or "Cần dev check".
+    Only environment problems (CLI/rclone/Chrome/2FA) go to `humanFallback` (CLAUDE.md "Questions via PMS").
++   `config/team.json` exists (shifts per project) → the assignee + status come from
++   `node scripts/team.mjs route --job jobs/<JOB> --role pmReview|testing|reviewCode|devCheck` (one JSON line: assignee,
++   status, why) — a person the request itself names still wins. No team.json → the rule above.
+ 6. Save `git diff` to `fix.diff`, update `state/processed.json`, close tabs you opened.
+ 7. **Learn from this task** (skill sda-learnings, sections 2a + 2): one row in `knowledge/projects/<prefix>/index.md`;
+    a lesson only when something was non-obvious (a cause that took investigating, a fix that failed first, a theme /
+diff --git a/.claude/settings.json b/.claude/settings.json
+index 0de8e0f..8772f5b 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -44,6 +44,9 @@
+       "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/storefront/*:*)",
+       "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/shopify/*:*)",
+       "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/validate/*:*)",
++      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/setup/*:*)",
++      "Bash(node scripts/team.mjs:*)",
++      "Bash(node .claude/skills/speed-optimize/tools/perf.mjs:*)",
+       "Bash(git -C knowledge:*)"
+     ],
+     "ask": [],
+diff --git a/.gitignore b/.gitignore
+index 7b80a76..9b7b1a1 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -12,3 +12,4 @@ workspaces/
+ output/
+ stores/*
+ project.local.json
++config/team.json
+diff --git a/config/agent.example.json b/config/agent.example.json
+index 37b85aa..3b07d4d 100644
+--- a/config/agent.example.json
++++ b/config/agent.example.json
+@@ -19,7 +19,8 @@
+   },
+   "pms": {
+     "baseUrl": "https://pms.bssgroup.vn",
+-    "agentAccountName": "BOT X.XS - Theme Support"
++    "agentAccountName": "BOT X.XS - Theme Support",
++    "agentAliases": []
+   },
+   "humanFallback": {
+     "default": "Trần Hữu Kiên",
+diff --git a/config/team.example.json b/config/team.example.json
+new file mode 100644
+index 0000000..f81c969
+--- /dev/null
++++ b/config/team.example.json
+@@ -0,0 +1,14 @@
++{
++  "_comment": "Copy to config/team.json (gitignored) and fill real names. Who gets a PMS task back: scripts/team.mjs.",
++  "timezone": "Asia/Ho_Chi_Minh",
++  "shifts": { "day": { "from": "08:00", "to": "19:00" }, "night": { "from": "19:00", "to": "08:00" } },
++  "people": { "<PM 1>": { "shift": "day" }, "<PM 2>": { "shift": "night" }, "<Dev lead>": { "shift": "day" } },
++  "roles": {
++    "pmReview": { "status": "PM review" }, "testing": { "status": "Testing" },
++    "reviewCode": { "status": "Review code" }, "devCheck": { "status": "PM review" }
++  },
++  "projects": [
++    { "name": "Eurus", "tasks": ["CSShopifyThemes-"], "pmReview": ["<PM 1>", "<PM 2>"], "testing": [], "reviewCode": ["<Dev lead>"], "devCheck": ["<Dev lead>"] },
++    { "name": "Other", "tasks": ["*"], "pmReview": [], "testing": [], "reviewCode": ["<Dev lead>"], "devCheck": ["<Dev lead>"] }
++  ]
++}
+diff --git a/scripts/config.mjs b/scripts/config.mjs
+index eb412d1..1e67ff1 100644
+--- a/scripts/config.mjs
++++ b/scripts/config.mjs
+@@ -48,7 +48,7 @@ export const DEFAULTS = {
+   // maxThemes: refuse to create a REF theme when the dev store already has this many (0 = no limit).
+   devStore: { store: 'kizchann', refPrefix: 'REF ', maxThemes: 0 },
+   drive: { resultsFolderId: '1sXOVQRZvRIIm4DxZyuIGDZ_QddlGCABb' }, // "ScreenShot - KienTH"
+-  pms: { baseUrl: 'https://pms.bssgroup.vn', agentAccountName: 'BOT X.XS - Theme Support' },
++  pms: { baseUrl: 'https://pms.bssgroup.vn', agentAccountName: 'BOT X.XS - Theme Support', agentAliases: [] }, // aliases = old account names
+   humanFallback: { default: 'Trần Hữu Kiên', byProject: {} },
+ };
+ 
+diff --git a/scripts/pms-watch.mjs b/scripts/pms-watch.mjs
+index 85e4f70..ca64fce 100644
+--- a/scripts/pms-watch.mjs
++++ b/scripts/pms-watch.mjs
+@@ -63,12 +63,19 @@ const cfg = {
+     '"Bash(node .claude/skills/sda-core/scripts/learnings-init.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/eval-check.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/project.mjs:*)"',
+     '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/figma/*:*)"', '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/storefront/*:*)"',
+     '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/shopify/*:*)"', '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/validate/*:*)"',
++    '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/setup/*:*)"',
++    // from the support agent 27/11: shift routing, speed-optimize
++    '"Bash(node scripts/team.mjs:*)"', '"Bash(node .claude/skills/speed-optimize/tools/perf.mjs:*)"',
+     'Skill', 'Agent', 'Artifact',
+     // official theme docs for customer questions (CLAUDE.md "Customer questions")
+     'WebFetch(domain:support.omnithemes.com)', 'WebFetch(domain:help.shopify.com)',
+   ],
+ };
+ const AGENT = config.pms.agentAccountName;
++// Current agent account name + old names (config pms.agentAliases), so posts made before a rename still count as the agent's.
++const AGENTS = [AGENT, ...(config.pms.agentAliases || [])].filter(Boolean);
++// --only=<TASK> (e.g. P62-31): watch that one task only — for a manual test run.
++const ONLY = [...args].find((a) => a.startsWith('--only='))?.slice(7) || null;
+ // Dev tasks (Shopify Dev Agent): task-key prefixes listed in config dev.projects → /xu-ly-dev.
+ const DEV_PREFIXES = config.dev?.projects || [];
+ const isDevTask = (task) => DEV_PREFIXES.some((p) => task.toLowerCase().startsWith(`${p.toLowerCase()}-`));
+@@ -184,17 +191,28 @@ async function loginFlow() {
+ const isLoginPage = (page) => page.evaluate(() => !!document.querySelector('input[type=password]') || /login/i.test(location.pathname));
+ 
+ async function listTasks(page) {
+-  await page.goto(`${PMS}/mytask/index`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+-  if (await isLoginPage(page)) throw new Error('LOGIN');
+-  return page.evaluate(() => {
+-    // Task keys from the task links only (titles can contain id-like text such as "OsF0l3f6av7tf9B8-0").
+-    const box = document.querySelector('.wrap-list-task') || document;
+-    const KEY = /^[A-Z][A-Za-z]+-\d+$/; // e.g. CSShopifyThemes-3331: letters, dash, number
+-    const keys = [...box.querySelectorAll('a[href*="viewtaskdetail"]')]
+-      .map((a) => decodeURIComponent(a.getAttribute('href') || '').split(/[/?&#]/).find((p) => KEY.test(p)))
+-      .filter(Boolean);
+-    return [...new Set(keys)];
+-  });
++  // "Assigned To Me" is paginated (/mytask/index/page/<n>): read every page, not only the first one.
++  const keys = new Set();
++  for (let n = 1; n <= 20; n++) {
++    await page.goto(`${PMS}/mytask/index${n > 1 ? `/page/${n}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
++    if (await isLoginPage(page)) throw new Error('LOGIN');
++    const { found, hasNext } = await page.evaluate((n) => {
++      // Task keys from the task links only (titles can contain id-like text such as "OsF0l3f6av7tf9B8-0").
++      const box = document.querySelector('.wrap-list-task') || document;
++      // Every assigned task, whatever its key looks like (CSShopifyThemes-3331, P62-31…): the path part after "viewtaskdetail/".
++      const found = [...box.querySelectorAll('a[href*="viewtaskdetail"]')]
++        .map((a) => { const p = decodeURIComponent(a.getAttribute('href') || '').split(/[/?&#]/); return p[p.indexOf('viewtaskdetail') + 1]; })
++        .filter((k) => k && /^[\w.-]+$/.test(k));
++      const hasNext = [...document.querySelectorAll('.pagination a')]
++        .some((a) => new RegExp(`/mytask/index/page/${n + 1}$`).test(a.getAttribute('href') || ''));
++      return { found, hasNext };
++    }, n);
++    const before = keys.size;
++    found.forEach((k) => keys.add(k));
++    if (!hasNext || keys.size === before) break;
++  }
++  const all = [...keys];
++  return ONLY ? all.filter((k) => k === ONLY) : all;
+ }
+ 
+ // The task page renders comments with Vue from JSON embedded in the HTML (`comments: [...]`, `replies: [...]`,
+@@ -250,7 +268,7 @@ async function readTask(page, key, agent) {
+   const thread = replies.filter((r) => String(r.comment_id) === String(req.id))
+     .map((r) => ({ who: r.user || '', text: text(r.content), html: r.content || '', at: ts(r.date_create) }))
+     .sort((a, b) => a.at - b.at);
+-  const isAgent = (r) => r.who.includes(agent);
++  const isAgent = (r) => AGENTS.some((a) => r.who.includes(a)); // `agent` kept in the signature for callers
+   const last = thread[thread.length - 1];
+   // Any reply posted by the agent account counts (header is "[<model>]: N min"); test replies don't.
+   const lastIsAgentFinal = !!last && isAgent(last) && !/\(test/i.test(last.text);
+diff --git a/scripts/review-pack.mjs b/scripts/review-pack.mjs
+index 4e114a1..4f3b3e6 100644
+--- a/scripts/review-pack.mjs
++++ b/scripts/review-pack.mjs
+@@ -1,19 +1,30 @@
+ #!/usr/bin/env node
+-// Prepare a code review of the changes in a work dir (vs the original pull) for a PMS comment.
+-//   node scripts/review-pack.mjs <work_dir>              → writes <job>/review.html + review.json, prints the review code
++// PDF of the code changes in a work dir (vs the original pull), linked on PMS as "Commit: <Drive link>" — on every
++// hand-back that changed theme code (no diff is pasted into PMS). Two kinds:
++//   default            → code review waiting for approval (live code: Review code → Deploy)
++//   --pushed draft|live → the code is already on that theme
++//   node scripts/review-pack.mjs <work_dir> [--title "<what changes for the user>"] [--task <TASK>#<CMT>] [--no-pdf]
++//        → writes <job>/review.html + review.pdf + review.json; prints the review code, the PDF path on the last line
+ //   node scripts/review-pack.mjs <work_dir> --hash-only  → prints only the review code of the current changes
+-// Per file the comment shows:
+-//   1. a coloured diff to READ (red background = removed, green = added, grey = unchanged context, line numbers);
+-//   2. "Code mới để copy": the added lines only, clean (no line numbers, no +/-), with where they go.
++// The PDF: a review box (task, store, theme, review code, files, what changes, reviewer checklist), the file list,
++// then per file ONE framed diff (old │ new line numbers, red bar = removed, green bar = added). Line numbers and
++// removed lines are images, there is no page footer: selecting part of a diff and copying gives exactly the new code.
+ // The review code = first 12 hex of sha256(git diff vs the pull). Any later change to the code changes it, so
+ // deploy-approved.sh can prove that what goes live is exactly what the reviewer approved.
+ import { execFileSync } from 'node:child_process';
+ import { createHash } from 'node:crypto';
+-import { writeFileSync } from 'node:fs';
+-import { join, resolve } from 'node:path';
++import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
++import { basename, join, resolve } from 'node:path';
++import { pathToFileURL } from 'node:url';
+ 
+-const [work, flag] = process.argv.slice(2);
+-if (!work) { console.error('usage: node scripts/review-pack.mjs <work_dir> [--hash-only]'); process.exit(2); }
++const args = process.argv.slice(2);
++const work = args[0];
++const opt = (name) => { const i = args.indexOf(name); return i > 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : ''; };
++const has = (name) => args.includes(name);
++if (!work || work.startsWith('--')) {
++  console.error('usage: node scripts/review-pack.mjs <work_dir> [--title "<text>"] [--task <TASK>#<CMT>] [--pushed draft|live] [--no-pdf] | --hash-only');
++  process.exit(2);
++}
+ 
+ const git = (...a) => execFileSync('git', ['-C', work, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+ const root = git('rev-list', '--max-parents=0', 'HEAD').trim().split('\n').pop();
+@@ -23,74 +34,237 @@ if (untracked.length) git('add', '-N', '--', ...untracked);
+ const diff = git('diff', '--no-color', '-U2', root).replace(/\r/g, '');
+ const code = createHash('sha256').update(diff).digest('hex').slice(0, 12);
+ 
+-if (flag === '--hash-only') { console.log(code); process.exit(0); }
++if (has('--hash-only')) { console.log(code); process.exit(0); }
+ if (!diff.trim()) { console.error('no changes to review'); process.exit(1); }
+ 
+-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+-const STYLE = {
+-  del: 'background-color:#ffebe9;color:#82071e',
+-  add: 'background-color:#dafbe1;color:#116329',
+-  ctx: 'color:#6e7781',
+-  num: 'color:#8c959f',
+-};
++const jobDir = resolve(work, '..');
++const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
++let meta = {};
++try { meta = JSON.parse(readFileSync(join(jobDir, 'theme.json'), 'utf8')); } catch { /* no theme.json: fields stay empty */ }
++const jobName = basename(jobDir.replace(/[\\/]r\d+$/, ''));
++const task = opt('--task') || jobName.replace(/-(\d+)$/, '#$1');
++const title = opt('--title');
++// --pushed draft|live: the code is already on that theme (every code change gets a "Commit:" PDF on PMS);
++// without it the PDF is a code review waiting for approval (Review code → Deploy).
++const pushed = opt('--pushed');
++const DOC = pushed ? 'Commit' : 'Code review';
++const CODE = pushed ? 'Mã commit' : 'Mã review';
++const themeId = meta.target_theme_id || meta.source_theme_id || '';
++const role = opt('--pushed') || meta.source_role || ''; // a draft copied from live keeps source_role "live" in theme.json
++const now = new Date();
++const p2 = (n) => String(n).padStart(2, '0');
++const date = `${p2(now.getDate())}/${p2(now.getMonth() + 1)}/${now.getFullYear()} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+ 
+ // ---- parse the unified diff ----
+ const files = [];
+ let cur = null, oldN = 0, newN = 0;
+ for (const line of diff.split('\n')) {
+-  if (line.startsWith('diff --git')) { cur = { path: line.split(' b/').pop(), rows: [], added: 0, removed: 0, isNew: false }; files.push(cur); continue; }
++  if (line.startsWith('diff --git')) { cur = { path: line.split(' b/').pop(), rows: [], added: 0, removed: 0, kind: 'M' }; files.push(cur); continue; }
+   if (!cur) continue;
+-  if (line.startsWith('new file')) { cur.isNew = true; continue; }
+-  if (/^(index |--- |\+\+\+ |deleted file|similarity|rename )/.test(line)) continue;
++  if (line.startsWith('new file')) { cur.kind = 'A'; continue; }
++  if (line.startsWith('deleted file')) { cur.kind = 'D'; continue; }
++  if (/^(index |--- |\+\+\+ |similarity|rename |old mode|new mode|Binary )/.test(line)) continue;
+   const h = line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+-  if (h) { oldN = +h[1]; newN = +h[2]; if (cur.rows.length) cur.rows.push({ t: 'gap' }); continue; }
++  if (h) { oldN = +h[1]; newN = +h[2]; cur.rows.push({ t: 'gap' }); continue; }
+   const sign = line[0], body = line.slice(1);
+-  if (sign === '-') { cur.rows.push({ t: 'del', n: oldN++, body }); cur.removed++; }
++  if (sign === '-') { cur.rows.push({ t: 'del', o: oldN++, body }); cur.removed++; }
+   else if (sign === '+') { cur.rows.push({ t: 'add', n: newN++, body }); cur.added++; }
+-  else if (sign === ' ') { cur.rows.push({ t: 'ctx', n: newN, body }); oldN++; newN++; }
++  else if (sign === ' ') { cur.rows.push({ t: 'ctx', o: oldN++, n: newN++, body }); }
++}
++const totalAdd = files.reduce((s, f) => s + f.added, 0);
++const totalDel = files.reduce((s, f) => s + f.removed, 0);
++const KIND = { A: 'Mới', M: 'Sửa', D: 'Xoá' };
++const MAX_COLS = 300; // minified code is one huge line
++
++// Removed lines are only shown (as images in the PDF), so cutting a very long one is fine. Added / context lines stay
++// whole: they are the code a dev copies.
++const cut = (s) => (s.length > MAX_COLS ? `${s.slice(0, MAX_COLS)} … (+${s.length - MAX_COLS} ký tự)` : s);
++
++// One diff, readable AND copyable: in the PDF only the NEW code is text. Line numbers ("gutter") and removed lines are
++// turned into images before printing (rasterize() below), +/- are a coloured bar, not characters, and there is no
++// page footer — so selecting a part of the diff and copying gives exactly the new code, nothing else.
++// A long line must wrap where a copied line break is harmless: never inside a hyphenated name (PDF copy drops a
++// line-end "-": swiper-pagination-bullet → swiper-paginationbullet) and never inside {{ {% }} %}. Break chances:
++// spaces, and after ; , and a } that is not part of }}.
++function codeHtml(raw) {
++  let out = '';
++  const re = /([A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)+)|([;,])|(\}(?!\}))/g;
++  let last = 0, m;
++  while ((m = re.exec(raw))) {
++    out += esc(raw.slice(last, m.index));
++    out += m[1] ? `<span class="nw">${esc(m[1])}</span>` : `${esc(m[0])}<wbr>`;
++    last = re.lastIndex;
++  }
++  return out + esc(raw.slice(last));
+ }
+ 
+-// 1. coloured diff
+ function diffHtml(f) {
+-  const out = f.rows.map((r) => {
+-    if (r.t === 'gap') return `<span style="${STYLE.num}">     …</span>`;
+-    const mark = r.t === 'del' ? '-' : r.t === 'add' ? '+' : ' ';
+-    return `<span style="${STYLE.num}">${String(r.n).padStart(5)}</span> <span style="${STYLE[r.t]}">${mark} ${esc(r.body)}</span>`;
++  const rows = f.rows.map((r, i) => {
++    if (r.t === 'gap') return i === 0 ? '' : '<tr class="gap"><td class="gut"></td><td class="tx"></td></tr>';
++    const gut = `<td class="gut" data-o="${r.o ?? ''}" data-n="${r.n ?? ''}"></td>`;
++    const body = r.t === 'del' ? esc(cut(r.body)) : codeHtml(r.body);
++    return `<tr class="${r.t}">${gut}<td class="tx">${body}</td></tr>`;
+   });
+-  return `<pre>${out.join('\n')}</pre>`;
++  return `<table class="diff"><colgroup><col class="c-gut"><col></colgroup>${rows.join('')}</table>`;
+ }
+ 
+-// 2. clean added blocks (consecutive "+" lines) with where they go
+-function copyBlocks(f) {
+-  const blocks = [];
+-  let blk = null, prev = null;
+-  for (const r of f.rows) {
+-    if (r.t === 'add') {
+-      if (!blk) blk = { lines: [], after: prev && prev.t !== 'gap' ? prev : null };
+-      blk.lines.push(r.body);
+-    } else if (blk) {
+-      blocks.push(blk); blk = null;
+-    }
+-    prev = r; // a "-" line right before the added lines means they replace it
+-  }
+-  if (blk) blocks.push(blk);
+-  return blocks.map((b) => {
+-    const where = f.isNew ? 'file mới, nội dung' :
+-      b.after?.t === 'del' ? `thay cho dòng đỏ ${b.after.n}` :
+-      b.after ? `chèn sau dòng ${b.after.n} <code>${esc(b.after.body.trim().slice(0, 60))}</code>` : 'chèn ở đầu đoạn';
+-    return `<p>Code mới để copy — ${where}:</p>\n<pre>${esc(b.lines.join('\n'))}</pre>`;
+-  }).join('\n');
+-}
++const fileList = files.map((f, i) =>
++  `<tr><td class="num">${i + 1}</td><td class="mono">${esc(f.path)}</td><td><span class="badge k-${f.kind}">${KIND[f.kind]}</span></td>`
++  + `<td class="num"><span class="plus">+${f.added}</span> <span class="minus">−${f.removed}</span></td></tr>`).join('');
+ 
+-const totalAdd = files.reduce((s, f) => s + f.added, 0);
+-const totalDel = files.reduce((s, f) => s + f.removed, 0);
+-const html = files.map((f) =>
+-  `<p><strong>${esc(f.path)}</strong> (<span style="${STYLE.add}">+${f.added}</span> / <span style="${STYLE.del}">-${f.removed}</span>)</p>\n`
+-  + `${diffHtml(f)}\n${f.added ? copyBlocks(f) : '<p>(chỉ xoá dòng, không có code mới)</p>'}`,
+-).join('\n')
+-  + `\n<p>Mã review: <strong>${code}</strong> (${files.length} file, +${totalAdd} / -${totalDel})</p>`;
++const fileCards = files.map((f, i) =>
++  `<section class="file${f.rows.length <= 40 ? ' small' : ''}"><div class="file-h"><span class="idx">${i + 1}</span><span class="badge k-${f.kind}">${KIND[f.kind]}</span>`
++  + `<span class="path">${esc(f.path)}</span><span class="stat"><span class="plus">+${f.added}</span> <span class="minus">−${f.removed}</span></span></div>`
++  + diffHtml(f)
++  + (f.added ? '' : '<p class="none">Chỉ xoá dòng, không có code mới.</p>')
++  + '</section>').join('');
+ 
+-const jobDir = resolve(work, '..');
+-writeFileSync(join(jobDir, 'review.html'), html);
+-writeFileSync(join(jobDir, 'review.json'), JSON.stringify({ code, files: files.map((f) => f.path), added: totalAdd, removed: totalDel, at: new Date().toISOString() }, null, 2));
+-console.log(`review code ${code}: ${files.length} file(s), +${totalAdd}/-${totalDel} → ${join(jobDir, 'review.html')}`);
++const html = `<!doctype html>
++<html lang="vi"><head><meta charset="utf-8"><title>${DOC} ${esc(task)} — ${code}</title>
++<style>
++  :root { --fg:#18202b; --muted:#5a6677; --line:#d5dce6; --soft:#f3f5f9; --accent:#2f5bd3; --accent-soft:#e8eefc;
++    --add-bg:#e6f6ec; --add-fg:#17803a; --del-bg:#fdecee; --del-fg:#c0283b;
++    --mono: Consolas, "Cascadia Mono", "Courier New", monospace; --sans: "Segoe UI", Arial, sans-serif; }
++  * { box-sizing: border-box; }
++  body { margin: 0; color: var(--fg); background: #fff; font: 13px/1.5 var(--sans); }
++  h1 { font-size: 20px; margin: 0 0 2px; } h2 { font-size: 15px; margin: 22px 0 8px; }
++  .box { border: 2px solid var(--accent); border-radius: 10px; padding: 14px 16px; background: var(--accent-soft); }
++  .box .sub { color: var(--muted); margin-bottom: 10px; }
++  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
++  .cell { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
++  .cell .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
++  .cell .v { font-weight: 600; word-break: break-all; }
++  .code { font: 700 18px var(--mono); color: var(--accent); letter-spacing: .05em; }
++  .what { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
++  .check { background: #fff; border: 1px dashed var(--accent); border-radius: 8px; padding: 8px 12px; }
++  .check ul { list-style: none; margin: 4px 0 6px; padding: 0; } .check li::before { content: "☐  "; font-size: 15px; }
++  .check .how { color: var(--muted); }
++  table.t { width: 100%; border-collapse: collapse; } table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: left; }
++  table.t th { background: var(--soft); font-size: 12px; } .num { text-align: right; white-space: nowrap; width: 1%; }
++  .mono { font-family: var(--mono); word-break: break-all; }
++  .badge { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 10px; padding: 0 8px; }
++  .k-A { background: var(--add-bg); color: var(--add-fg); } .k-M { background: var(--accent-soft); color: var(--accent); }
++  .k-D { background: var(--del-bg); color: var(--del-fg); }
++  .plus { color: var(--add-fg); font-weight: 600; } .minus { color: var(--del-fg); font-weight: 600; }
++  section.file { border: 1px solid var(--line); border-radius: 10px; margin: 14px 0; overflow: hidden; break-inside: auto; }
++  section.file.small { break-inside: avoid; }
++  .file-h { display: flex; gap: 10px; align-items: center; background: var(--soft); border-bottom: 1px solid var(--line); padding: 7px 12px; }
++  .file-h .idx { font-weight: 700; color: var(--muted); } .file-h .path { font: 600 13px var(--mono); word-break: break-all; }
++  .file-h .stat { margin-left: auto; font-family: var(--mono); }
++  table.diff { width: 100%; border-collapse: collapse; table-layout: fixed; font: 11.5px/1.5 var(--mono); }
++  col.c-gut { width: 84px; }
++  table.diff td { padding: 0 8px; vertical-align: top; }
++  table.diff td.gut { padding: 0 6px; color: #8c959f; border-right: 1px solid var(--line); white-space: pre; }
++  table.diff td.gut img { display: block; }
++  /* browser view of review.html only; the PDF replaces the gutter with an image */
++  td.gut:not(.img)::before { content: attr(data-o) "\\2003" attr(data-n); font-size: 10.5px; }
++  /* wrap long lines at spaces first: a copied line break then stands where a space was (still valid CSS / Liquid) */
++  table.diff td.tx { white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; border-left: 4px solid transparent; }
++  .nw { white-space: nowrap; }
++  table.diff td.tx img { display: block; }
++  tr.add td { background: var(--add-bg); } tr.add td.tx { border-left-color: var(--add-fg); }
++  tr.del td { background: var(--del-bg); } tr.del td.tx { border-left-color: var(--del-fg); color: #82071e; }
++  tr.ctx td.tx { color: #57606a; }
++  tr.gap td { background: var(--soft); height: 8px; padding: 0; }
++  tr { break-inside: avoid; }
++  p.none { color: var(--muted); margin: 8px 12px; }
++  .legend { display: inline-block; width: 14px; height: 10px; border-left: 4px solid; vertical-align: middle; margin: 0 3px 0 8px; }
++</style></head><body>
++<div class="box">
++  <h1>${DOC} — ${esc(task)}</h1>
++  <div class="sub">Agent Shopify · ${date} · ${pushed
++    ? `đã push lên theme ${esc(themeId || '—')} (${esc(pushed)})`
++    : 'code chưa push, chỉ deploy lên theme sau khi được duyệt'}</div>
++  <div class="grid">
++    <div class="cell"><div class="k">${CODE}</div><div class="v code">${code}</div></div>
++    <div class="cell"><div class="k">Store</div><div class="v">${esc(meta.store || '—')}</div></div>
++    <div class="cell"><div class="k">Theme</div><div class="v">${esc(themeId || '—')}${role ? ` (${esc(role)})` : ''}</div></div>
++    <div class="cell"><div class="k">Thay đổi</div><div class="v">${files.length} file · <span class="plus">+${totalAdd}</span> <span class="minus">−${totalDel}</span></div></div>
++  </div>
++  ${title ? `<div class="what"><strong>Thay đổi gì:</strong> ${esc(title)}</div>` : ''}
++  <div class="check"><strong>Reviewer kiểm tra</strong>
++    <ul><li>Đúng yêu cầu của task</li><li>Chỉ sửa đúng chỗ, không ảnh hưởng trang / section khác</li>
++    <li>Không còn code thừa, code debug, text cứng chưa dịch</li><li>Chạy được trên cả desktop và mobile</li></ul>
++    <div class="how">${pushed
++    ? 'Cần sửa: reply ghi chú trên PMS, agent sửa và push lại.'
++    : 'Duyệt: reply trên PMS + đổi status <strong>Deploy</strong>. Cần sửa: reply ghi chú + đổi status <strong>Reopen</strong>.'}</div>
++  </div>
++</div>
++<h2>Danh sách file</h2>
++<table class="t"><tr><th class="num">#</th><th>File</th><th>Loại</th><th class="num">Dòng</th></tr>${fileList}</table>
++<h2>Chi tiết từng file <span style="font-weight:400;color:var(--muted);font-size:12px">— số dòng cũ │ mới
++  <span class="legend" style="background:var(--del-bg);border-color:var(--del-fg)"></span>xoá
++  <span class="legend" style="background:var(--add-bg);border-color:var(--add-fg)"></span>thêm ·
++  bôi đen một đoạn rồi copy = đúng code mới (không dính số dòng, dòng xoá)</span></h2>
++${fileCards}
++<p style="color:var(--muted)">${CODE}: <strong>${code}</strong> (${files.length} file, +${totalAdd} / −${totalDel})</p>
++</body></html>`;
++
++const htmlPath = join(jobDir, 'review.html');
++const pdfPath = join(jobDir, 'review.pdf');
++writeFileSync(htmlPath, html);
++writeFileSync(join(jobDir, 'review.json'), JSON.stringify({ code, files: files.map((f) => f.path), added: totalAdd, removed: totalDel, at: now.toISOString() }, null, 2));
++console.log(`review code ${code}: ${files.length} file(s), +${totalAdd}/-${totalDel} → ${htmlPath}`);
++if (has('--no-pdf')) process.exit(0);
++
++const { chromium } = await import('playwright');
++const browser = await chromium.launch();
++try {
++  const page = await browser.newPage();
++  await page.emulateMedia({ colorScheme: 'light' });
++  await page.setViewportSize({ width: 1046, height: 800 }); // A4 landscape − 2×10 mm margins, so wrapping matches the PDF
++  await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'load' });
++  await page.emulateMedia({ media: 'print', colorScheme: 'light' });
++  // Line numbers and removed lines → images, so copying from the PDF gives only the new code.
++  await page.evaluate(async () => {
++    await document.fonts.ready;
++    const SCALE = 2;
++    const draw = (td, lines, { color, align = 'left', font, lh, width, padL = 0 }) => {
++      const h = Math.max(1, lines.length) * lh;
++      const c = document.createElement('canvas');
++      c.width = Math.ceil(width * SCALE); c.height = Math.ceil(h * SCALE);
++      const ctx = c.getContext('2d');
++      ctx.scale(SCALE, SCALE); ctx.font = font; ctx.fillStyle = color; ctx.textBaseline = 'middle';
++      lines.forEach((t, i) => {
++        if (align === 'gut') { // "old │ new": two right-aligned columns
++          const [o, n] = t; const half = width / 2;
++          ctx.textAlign = 'right'; ctx.fillText(o, half - 6, lh * (i + 0.5)); ctx.fillText(n, width - 2, lh * (i + 0.5));
++        } else { ctx.textAlign = 'left'; ctx.fillText(t, padL, lh * (i + 0.5)); }
++      });
++      const img = new Image(); img.src = c.toDataURL('image/png');
++      img.style.width = `${width}px`; img.style.height = `${h}px`;
++      td.textContent = ''; td.appendChild(img);
++    };
++    for (const tr of document.querySelectorAll('table.diff tr:not(.gap)')) {
++      const gut = tr.querySelector('td.gut'), tx = tr.querySelector('td.tx');
++      const cs = getComputedStyle(tx);
++      const lh = parseFloat(cs.lineHeight);
++      const font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
++      if (tr.classList.contains('del')) { // wrap like pre-wrap / break-all, by character width (monospace)
++        const width = tx.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
++        const ctx = document.createElement('canvas').getContext('2d'); ctx.font = font;
++        const cols = Math.max(1, Math.floor(width / ctx.measureText('M').width));
++        const text = tx.textContent.replace(/\t/g, '    ');
++        const lines = []; for (let i = 0; i < text.length || i === 0; i += cols) lines.push(text.slice(i, i + cols));
++        draw(tx, lines, { color: '#82071e', font, lh, width });
++      }
++      const rowH = tr.getBoundingClientRect().height;
++      const gcs = getComputedStyle(gut);
++      gut.classList.add('img');
++      draw(gut, [[gut.dataset.o, gut.dataset.n]], {
++        color: '#8c959f', align: 'gut', lh: Math.min(lh, rowH), font: `10.5px ${gcs.fontFamily}`,
++        width: gut.clientWidth - parseFloat(gcs.paddingLeft) - parseFloat(gcs.paddingRight),
++      });
++    }
++  });
++  // No header / footer: page text there would be copied along with the code when a selection crosses a page.
++  await page.pdf({
++    path: pdfPath, format: 'A4', landscape: true, printBackground: true,
++    margin: { top: '10mm', bottom: '10mm', left: '10mm', right: '10mm' },
++  });
++} finally {
++  await browser.close();
++}
++if (!existsSync(pdfPath)) { console.error('PDF not written'); process.exit(1); }
++console.log(`PDF ${Math.round(statSync(pdfPath).size / 1024)} KB`);
++console.log(pdfPath);
+diff --git a/scripts/team.mjs b/scripts/team.mjs
+new file mode 100644
+index 0000000..6c5bf8a
+--- /dev/null
++++ b/scripts/team.mjs
+@@ -0,0 +1,150 @@
++#!/usr/bin/env node
++// Who gets a PMS task back — from config/team.json (projects, roles, people, shifts). Operator-edited; agent reads only.
++//   node scripts/team.mjs route --job jobs/<JOB> --role pmReview|testing|reviewCode|devCheck [--at "YYYY-MM-DD HH:MM"]
++//   node scripts/team.mjs route --task <KEY> --role <role> [--author "<name>"] [--at …]
++//        → one JSON line {"assignee","status","project","why"}
++//   node scripts/team.mjs check    → validates team.json and prints who is on shift now
++// jobs/<JOB>/handback.json is written by the watcher: {task, author, posts:[{who, at, request}]} (human posts, oldest first).
++//
++// Rules (a person the request itself names always wins — the agent applies that before calling this):
++//   pmReview: the request author when they are in the project's list and on shift now. Author off shift → the on-shift
++//             person of the list who posted most recently on this task ([Request] posts first), else the first on-shift
++//             person of the list. Nobody on shift, empty list, or author not in the list → the author.
++//   testing / reviewCode / devCheck: the on-shift person of the list who posted most recently on this task, else the
++//             first on-shift one, else the first of the list. Empty list → testing falls back to pmReview,
++//             devCheck / reviewCode to config pms.humanFallback.
++import { existsSync, readFileSync } from 'node:fs';
++import { join, dirname } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { config } from './config.mjs';
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
++export const TEAM_FILE = join(ROOT, 'config', 'team.json');
++
++export function loadTeam(file = TEAM_FILE) {
++  try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return null; }
++}
++
++const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
++const mins = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return h * 60 + (m || 0); };
++
++// Local wall-clock time in the team's timezone.
++function clock(at, tz) {
++  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
++    timeZone: tz, hour12: false, weekday: 'short', hour: '2-digit', minute: '2-digit',
++  }).formatToParts(new Date(at)).map((p) => [p.type, p.value]));
++  return { min: (Number(parts.hour) % 24) * 60 + Number(parts.minute), day: parts.weekday.slice(0, 3).toLowerCase() };
++}
++
++export function onShift(team, name, at = Date.now()) {
++  const p = team.people?.[name];
++  const s = p && team.shifts?.[p.shift];
++  if (!s) return false;
++  const { min, day } = clock(at, team.timezone || 'Asia/Ho_Chi_Minh');
++  const from = mins(s.from), to = mins(s.to);
++  const inTime = from <= to ? min >= from && min < to : min >= from || min < to;
++  if (!inTime) return false;
++  const days = s.days || p.days;
++  if (!days) return true;
++  // an overnight shift that started yesterday counts for yesterday's day
++  const d = from > to && min < to ? DAYS[(DAYS.indexOf(day) + 6) % 7] : day;
++  return days.map((x) => x.toLowerCase().slice(0, 3)).includes(d);
++}
++
++export function projectOf(team, task) {
++  return (team.projects || []).find((p) => (p.tasks || []).some((t) => t === '*' || String(task).startsWith(t))) || null;
++}
++
++// posts: [{who, at, request}] oldest first → the listed on-shift person who posted most recently ([Request] first).
++function recentOnShift(team, list, posts, at) {
++  const on = list.filter((n) => onShift(team, n, at));
++  const latest = (pred) => [...posts].reverse().find((p) => on.includes(p.who) && pred(p))?.who;
++  return { on, pick: latest((p) => p.request) || latest(() => true) || null };
++}
++
++export function route({ team, task, role, author = null, posts = [], at = Date.now() }) {
++  const fallback = config.pms?.humanFallback || config.humanFallback || {}; // SDA keeps humanFallback at the top level
++  const project = team ? projectOf(team, task) : null;
++  const status = team?.roles?.[role]?.status || { pmReview: 'PM review', reviewCode: 'Review code', testing: 'Testing', devCheck: 'PM review' }[role];
++  const out = (assignee, why) => ({ assignee, status, project: project?.name || null, why });
++  if (!['pmReview', 'testing', 'reviewCode', 'devCheck'].includes(role)) throw new Error(`unknown role: ${role}`);
++  if (!team || !project) {
++    if (role === 'pmReview') return out(author, 'no team.json / project → request author');
++    const prefix = String(task).split('-')[0];
++    return out(fallback.byProject?.[prefix] || fallback.default || null, 'no team.json / project → pms.humanFallback');
++  }
++  const list = project[role] || [];
++
++  if (role === 'pmReview') {
++    if (!author) return out(list.find((n) => onShift(team, n, at)) || list[0] || null, 'no author → first on-shift of the list');
++    if (!list.length) return out(author, 'project has no pmReview list → request author');
++    if (!list.includes(author)) return out(author, 'author is not in the shift list → request author');
++    if (onShift(team, author, at)) return out(author, 'author on shift');
++    const { on, pick } = recentOnShift(team, list, posts, at);
++    if (pick) return out(pick, `author off shift → ${pick} (on shift, posted most recently on this task)`);
++    if (on.length) return out(on[0], `author off shift → ${on[0]} (first on-shift of the list)`);
++    return out(author, 'nobody of the list on shift → request author');
++  }
++
++  if (!list.length) {
++    if (role === 'testing') return { ...route({ team, task, role: 'pmReview', author, posts, at }), status, why: 'no testing list → same as pmReview' };
++    const prefix = String(task).split('-')[0];
++    return out(fallback.byProject?.[prefix] || fallback.default || null, `project has no ${role} list → pms.humanFallback`);
++  }
++  const { on, pick } = recentOnShift(team, list, posts, at);
++  if (pick) return out(pick, 'on shift, posted most recently on this task');
++  if (on.length) return out(on[0], 'first on-shift of the list');
++  return out(list[0], 'nobody on shift → first of the list');
++}
++
++export function check(team, at = Date.now()) {
++  const errors = [];
++  if (!team) return { errors: ['config/team.json missing or not valid JSON'], onShiftNow: [] };
++  for (const [name, p] of Object.entries(team.people || {})) {
++    if (!team.shifts?.[p.shift]) errors.push(`people["${name}"].shift "${p.shift}" is not in shifts`);
++  }
++  for (const [k, s] of Object.entries(team.shifts || {})) {
++    if (!/^\d{1,2}:\d{2}$/.test(s.from) || !/^\d{1,2}:\d{2}$/.test(s.to)) errors.push(`shifts.${k}: from/to must be HH:MM`);
++  }
++  const roles = Object.keys(team.roles || {});
++  for (const p of team.projects || []) {
++    if (!p.tasks?.length) errors.push(`project "${p.name}" has no tasks prefixes`);
++    for (const r of roles) for (const n of p[r] || []) {
++      if (!team.people?.[n]) errors.push(`project "${p.name}".${r}: "${n}" is not in people`);
++    }
++  }
++  const todo = Object.entries(team.people || {}).filter(([, p]) => p._todo).map(([n, p]) => `${n}: ${p._todo}`);
++  return { errors, todo, onShiftNow: Object.keys(team.people || {}).filter((n) => onShift(team, n, at)) };
++}
++
++// ---------- CLI ----------
++if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
++  const [cmd, ...rest] = process.argv.slice(2);
++  const opt = (k) => { const i = rest.indexOf(`--${k}`); return i >= 0 ? rest[i + 1] : undefined; };
++  const atArg = opt('at');
++  const at = atArg ? new Date(atArg.replace(' ', 'T')).getTime() : Date.now();
++  const team = loadTeam(opt('team') || TEAM_FILE);
++  if (cmd === 'check') {
++    const r = check(team, at);
++    console.log(JSON.stringify(r, null, 2));
++    if (r.errors.length) process.exitCode = 1;
++  } else if (cmd === 'route') {
++    let task = opt('task'), author = opt('author') || null, posts = [];
++    const job = opt('job');
++    if (job) {
++      const f = join(job, 'handback.json');
++      if (!existsSync(f)) { console.error(`${f} not found (written by the watcher)`); process.exitCode = 2; }
++      else {
++        const h = JSON.parse(readFileSync(f, 'utf8'));
++        task = task || h.task; author = author || h.author || null; posts = h.posts || [];
++      }
++    }
++    if (process.exitCode !== 2) {
++      if (!task || !opt('role')) { console.error('usage: node scripts/team.mjs route (--job jobs/<JOB> | --task <KEY>) --role pmReview|testing|reviewCode|devCheck [--author "<name>"] [--at "YYYY-MM-DD HH:MM"]'); process.exitCode = 2; }
++      else console.log(JSON.stringify(route({ team, task, role: opt('role'), author, posts, at })));
++    }
++  } else {
++    console.error('usage: node scripts/team.mjs route … | check');
++    process.exitCode = 2;
++  }
++}
+diff --git a/tests/test-review-deploy.sh b/tests/test-review-deploy.sh
+index cba196a..2f87214 100755
+--- a/tests/test-review-deploy.sh
++++ b/tests/test-review-deploy.sh
+@@ -38,18 +38,40 @@ newjob() { # $1 = theme id the work dir was pulled from
+ approve() { echo "{\"code\":\"$1\",\"approvedBy\":\"Reviewer\"}" > "$APPR/$KEY.json"; }
+ DEPLOY="$ROOT/scripts/deploy-approved.sh"; PACK="$ROOT/scripts/review-pack.mjs"
+ 
+-# review-pack output
++# review-pack output (HTML only — fast)
+ newjob 111
+-out="$(node "$PACK" "$W")"; code="$(node "$PACK" "$W" --hash-only)"
++out="$(node "$PACK" "$W" --no-pdf --title "Thêm class sub")"; code="$(node "$PACK" "$W" --hash-only)"
+ [[ "$code" =~ ^[0-9a-f]{12}$ ]] && ok || bad "review code must be 12 hex (got $code)"
+ [[ "$out" == *"$code"* ]] && ok || bad "review-pack output should print the code"
+ grep -q "Mã review: <strong>$code</strong>" "$J/review.html" && ok || bad "review.html must end with the review code"
+-grep -q 'background-color:#ffebe9[^>]*>- ' "$J/review.html" && grep -q 'background-color:#dafbe1[^>]*>+ ' "$J/review.html" && ok || bad "review.html must colour removed (red) and added (green) lines"
+-grep -q '>    2</span>' "$J/review.html" && ok || bad "review.html must show line numbers"
++grep -q '<tr class="del">' "$J/review.html" && grep -q '<tr class="add">' "$J/review.html" && ok || bad "review.html must mark removed (red) and added (green) rows"
++grep -q 'data-o="2" data-n=""' "$J/review.html" && grep -q 'data-o="" data-n="2"' "$J/review.html" && ok || bad "review.html must carry old/new line numbers (gutter)"
+ grep -q 'snippets/x.liquid' "$J/review.html" && ok || bad "review.html must name the file"
+ grep -q '&lt;p class' "$J/review.html" && ok || bad "review.html must escape HTML"
+-grep -q 'Code mới để copy — thay cho dòng đỏ 2' "$J/review.html" && ok || bad "copy block must say where it goes"
+-grep -q '^<pre>  &lt;p class="sub"&gt;{{ a }}&lt;/p&gt;</pre>$' "$J/review.html" && ok || bad "copy block must be clean (no numbers, no +/-)"
++grep -q 'Code mới để copy' "$J/review.html" && bad "no separate copy block any more (the diff itself copies clean)" || ok
++grep -qF '<td class="tx">  &lt;p class=&quot;sub&quot;&gt;{{ a }}<wbr>&lt;/p&gt;</td>' "$J/review.html" && ok || bad "added line text must be the code only (no line number, no +/- sign)"
++cp "$W/snippets/x.liquid" "$TMP/x.keep"; printf '.a-b-c{color:red;width:1px}\n' >> "$W/snippets/x.liquid"
++node "$PACK" "$W" --no-pdf >/dev/null
++grep -qF '<span class="nw">a-b-c</span>' "$J/review.html" && grep -qF 'color:red;<wbr>' "$J/review.html" && ok || bad "long lines must wrap after ; , } only, never inside a-b-c names"
++cp "$TMP/x.keep" "$W/snippets/x.liquid"; node "$PACK" "$W" --no-pdf --title "Thêm class sub" >/dev/null
++grep -q 'Thêm class sub' "$J/review.html" && ok || bad "review page must show the --title"
++grep -q 'Reviewer kiểm tra' "$J/review.html" && ok || bad "review page must have the reviewer checklist"
++grep -q 'chưa push' "$J/review.html" && ok || bad "a code review must say the code is not pushed yet"
++# --pushed: commit of code already on a theme (draft push / low-risk live push / deploy)
++node "$PACK" "$W" --no-pdf --pushed draft >/dev/null
++grep -q 'Commit — ' "$J/review.html" && grep -q 'đã push lên theme 111 (draft)' "$J/review.html" && ok || bad "--pushed must title the PDF Commit and name the theme"
++grep -q 'chưa push' "$J/review.html" && bad "--pushed must not say 'chưa push'" || ok
++grep -q 'Mã commit: <strong>' "$J/review.html" && ! grep -q 'Mã review' "$J/review.html" && ok || bad "--pushed must not print 'Mã review' (the watcher reads that label)"
++[ "$(node "$PACK" "$W" --hash-only)" = "$code" ] && ok || bad "--pushed must not change the code hash"
++node "$PACK" "$W" --no-pdf >/dev/null   # back to a review page for the PDF checks below
++[ ! -f "$J/review.pdf" ] && ok || bad "--no-pdf must not write a PDF"
++# PDF (the file linked on PMS as "Commit: <Drive link>"); skipped when Playwright's Chromium is missing
++if node -e "import('playwright').then(p=>p.chromium.launch()).then(b=>b.close()).catch(()=>process.exit(1))" 2>/dev/null; then
++  last="$(node "$PACK" "$W" | tail -1)"
++  [ "$last" = "$J/review.pdf" ] || [ "$(cd "$(dirname "$last")" && pwd)/review.pdf" = "$J/review.pdf" ] && ok || bad "last line must be the PDF path (got $last)"
++  head -c 4 "$J/review.pdf" | grep -q '%PDF' && ok || bad "review.pdf must be a PDF"
++  [ "$(node "$PACK" "$W" --hash-only)" = "$code" ] && ok || bad "making the PDF must not change the review code"
++fi
+ 
+ # 1. no approval → refused, no push
+ rm -f "$APPR/$KEY.json"; : > "$STUB_LOG"
+diff --git a/tests/test-team.sh b/tests/test-team.sh
+new file mode 100644
+index 0000000..7a99e3b
+--- /dev/null
++++ b/tests/test-team.sh
+@@ -0,0 +1,66 @@
++#!/usr/bin/env bash
++# Test scripts/team.mjs (who gets a task back: projects, roles, shifts) with a fixed team file and fixed times.
++set -u
++ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
++[ -f "$ROOT/scripts/team.mjs" ] || { echo "team: SKIPPED (scripts/team.mjs not installed)"; exit 0; }
++TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
++pass=0; fail=0
++ok()  { pass=$((pass+1)); }
++bad() { fail=$((fail+1)); echo "  FAIL: $*"; }
++
++cat > "$TMP/team.json" <<'EOF'
++{ "timezone": "Asia/Ho_Chi_Minh",
++  "shifts": { "day": { "from": "08:00", "to": "19:00" }, "night": { "from": "19:00", "to": "08:00" } },
++  "people": { "Huy": { "shift": "day" }, "Phuong": { "shift": "day" }, "An": { "shift": "day" },
++              "Vi": { "shift": "night" }, "Hung": { "shift": "day" } },
++  "roles": { "pmReview": { "status": "PM review" }, "testing": { "status": "Testing" },
++             "reviewCode": { "status": "Review code" }, "devCheck": { "status": "PM review" } },
++  "projects": [
++    { "name": "Eurus", "tasks": ["CSShopifyThemes-"], "pmReview": ["Huy", "Phuong", "Vi"], "testing": [], "reviewCode": ["Hung"], "devCheck": ["Hung"] },
++    { "name": "Maximize", "tasks": ["CSMaximizeTheme-"], "pmReview": ["An", "Vi"], "testing": [], "reviewCode": ["Hung"], "devCheck": ["Hung"] },
++    { "name": "Other", "tasks": ["*"], "pmReview": [], "testing": [], "reviewCode": ["Hung"], "devCheck": ["Hung"] } ] }
++EOF
++T="$ROOT/scripts/team.mjs"
++who() { node "$T" route --team "$TMP/team.json" "$@" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).assignee))'; }
++# times are Vietnam time (+07:00)
++DAY="2026-11-17T10:00:00+07:00"; NIGHT="2026-11-17T22:00:00+07:00"; MORNING="2026-11-18T08:30:00+07:00"
++
++# day request by Huy, answered in the day → Huy
++[ "$(who --task CSShopifyThemes-1 --role pmReview --author Huy --at "$DAY")" = "Huy" ] && ok || bad "author on shift → author"
++# night request by Vi, answered at night → Vi
++[ "$(who --task CSShopifyThemes-1 --role pmReview --author Vi --at "$NIGHT")" = "Vi" ] && ok || bad "night author at night → Vi"
++# night request by Vi, answered next morning → the day person who requested last on this task (Phuong)
++mkdir -p "$TMP/job"
++cat > "$TMP/job/handback.json" <<'EOF'
++{ "task": "CSShopifyThemes-2", "author": "Vi", "posts": [
++  { "who": "Huy", "at": 1, "request": true }, { "who": "Phuong", "at": 2, "request": true },
++  { "who": "Huy", "at": 3, "request": false }, { "who": "Vi", "at": 4, "request": true } ] }
++EOF
++[ "$(who --job "$TMP/job" --role pmReview --at "$MORNING")" = "Phuong" ] && ok || bad "author off shift → latest on-shift [Request] author"
++# night request by Vi on a task no day person touched, morning → first day person of the list (Huy)
++[ "$(who --task CSShopifyThemes-3 --role pmReview --author Vi --at "$MORNING")" = "Huy" ] && ok || bad "no day history → first on-shift of the list"
++# day request by Huy finished at night → Vi (night covers)
++[ "$(who --task CSShopifyThemes-4 --role pmReview --author Huy --at "$NIGHT")" = "Vi" ] && ok || bad "day author at night → night person"
++# Maximize: An in the day, Vi at night
++[ "$(who --task CSMaximizeTheme-9 --role pmReview --author Vi --at "$DAY")" = "An" ] && ok || bad "maximize day → An"
++# author not in the list (e.g. a dev) → author, any time
++[ "$(who --task CSShopifyThemes-5 --role pmReview --author Hung --at "$NIGHT")" = "Hung" ] && ok || bad "author outside list → author"
++# other projects: no list → author
++[ "$(who --task Presale-1 --role pmReview --author Someone --at "$NIGHT")" = "Someone" ] && ok || bad "presale → author"
++# review code → Hung, day or night
++[ "$(who --task CSShopifyThemes-1 --role reviewCode --at "$NIGHT")" = "Hung" ] && ok || bad "reviewCode → Hung"
++# testing with empty list → same as pmReview
++[ "$(who --task CSShopifyThemes-1 --role testing --author Huy --at "$DAY")" = "Huy" ] && ok || bad "empty testing → pmReview"
++out="$(node "$T" route --team "$TMP/team.json" --task CSShopifyThemes-1 --role reviewCode --at "$DAY")"
++[[ "$out" == *'"status":"Review code"'* ]] && ok || bad "route must print the status of the role"
++node "$T" route --team "$TMP/team.json" --task X-1 --role boss >/dev/null 2>&1 && bad "unknown role must fail" || ok
++# check: a name in a project that is not in people → error
++sed 's/"reviewCode": \["Hung"\], "devCheck": \["Hung"\] } ] }/"reviewCode": ["Nobody"], "devCheck": ["Hung"] } ] }/' "$TMP/team.json" > "$TMP/bad.json"
++node "$T" check --team "$TMP/bad.json" >/dev/null 2>&1 && bad "check must fail on unknown person" || ok
++node "$T" check --team "$TMP/team.json" >/dev/null 2>&1 && ok || bad "check must pass on a valid file"
++# config/team.json (operator copy, gitignored) or the shipped example must be valid
++TF="$ROOT/config/team.json"; [ -f "$TF" ] || TF="$ROOT/config/team.example.json"
++node "$T" check --team "$TF" >/dev/null 2>&1 && ok || bad "$TF is not valid: $(node "$T" check --team "$TF" 2>&1 | head -5)"
++
++echo "team: $pass passed, $fail failed"
++[ $fail -eq 0 ]

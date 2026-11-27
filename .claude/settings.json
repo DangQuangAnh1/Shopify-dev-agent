@@ -45,7 +45,10 @@
       "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/shopify/*:*)",
       "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/validate/*:*)",
       "Bash(git -C knowledge:*)",
-      "Bash(node .claude/skills/sda-pm/scripts/pm.mjs:*)"
+      "Bash(node .claude/skills/sda-pm/scripts/pm.mjs:*)",
+      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/setup/*:*)",
+      "Bash(node scripts/team.mjs:*)",
+      "Bash(node .claude/skills/speed-optimize/tools/perf.mjs:*)"
     ],
     "ask": [],
     "deny": [

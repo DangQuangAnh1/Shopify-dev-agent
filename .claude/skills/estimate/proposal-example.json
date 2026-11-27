@@ -1,0 +1,315 @@
+{
+  "title": "BSS x <Client> | High-level Proposal — B2B wholesale store on Shopify (Eurus)",
+  "lang": "en",
+  "overview": {
+    "overview": "Build a new B2B wholesale store on Shopify (Eurus theme) for professional customers; guests see content without prices.",
+    "purpose": "Login-protected wholesale ordering with manual account approval, quick order / reorder, multi-language; cost first: native features and apps with free / low plans before custom code.",
+    "summary": "Wholesale store for approved professional customers on a non-Plus plan: theme + low-cost apps, ~30h Phase 1; 3PL connection decided after the 3PL confirms its integration options."
+  },
+  "estimation": {
+    "pmPct": 20,
+    "deviation": "±30%",
+    "discovery": 0,
+    "rate": null
+  },
+  "assumptions": [
+    "Shopify plan, theme licence and monthly app fees are paid by the client to the vendors.",
+    "The client provides product data and images, legal texts and translations of custom content.",
+    "Phase 1 rows use the default answer when a question is not answered yet.",
+    "No go-live row: domain switch and launch checks are part of PM / QC."
+  ],
+  "apps": [
+    {
+      "group": "General solution"
+    },
+    {
+      "name": "Shopify plan",
+      "purpose": "Basic (B2B features through apps)",
+      "cost": 19,
+      "scheme": "per month"
+    },
+    {
+      "name": "Eurus theme (latest)",
+      "purpose": "Theme licence",
+      "cost": 320,
+      "scheme": "one time"
+    },
+    {
+      "group": "3rd-party apps"
+    },
+    {
+      "name": "Login to see price / lock",
+      "purpose": "Hide prices and products for guests / customer groups",
+      "link": "https://apps.shopify.com/login-to-access-pages",
+      "cost": "0 – 9.99",
+      "scheme": "per month"
+    },
+    {
+      "name": "Quick order",
+      "purpose": "Bulk order page, CSV upload",
+      "link": "https://apps.shopify.com/b2b-customer-portal-quick-order",
+      "cost": "0 – 19",
+      "scheme": "per month"
+    },
+    {
+      "name": "Order limits",
+      "purpose": "Minimum order value",
+      "link": "https://apps.shopify.com/advanced-order-quantity",
+      "cost": 3.99,
+      "scheme": "per month"
+    },
+    {
+      "name": "Translate & Adapt",
+      "purpose": "2 auto-translated languages",
+      "link": "https://apps.shopify.com/translate-and-adapt",
+      "cost": 0,
+      "scheme": "per month"
+    }
+  ],
+  "rows": [
+    {
+      "group": "A. Store setup",
+      "id": "A1",
+      "item": "Store settings",
+      "requirement": "Store, tax, shipping, notifications",
+      "source": "brief",
+      "type": "Supported",
+      "solution": "Shopify settings: store details, tax, shipping zones + free-shipping threshold, notification senders",
+      "p1": 4,
+      "status": "Confirmed"
+    },
+    {
+      "group": "A. Store setup",
+      "id": "A2",
+      "item": "Theme",
+      "requirement": "Theme Eurus",
+      "source": "brief",
+      "type": "Supported",
+      "solution": "Install latest Eurus, set up Git",
+      "app": "Eurus (one time)",
+      "p1": 1,
+      "status": "Confirmed"
+    },
+    {
+      "group": "B. Customer & access",
+      "id": "B1",
+      "item": "B2B registration + approval",
+      "requirement": "Custom registration fields, no automatic approval, admin approves",
+      "source": "brief",
+      "type": "Customize",
+      "solution": "Theme registration form with company fields; customer tagged 'pending' → admin adds tag 'B2B'; emails via Shopify Flow",
+      "p1": 4,
+      "status": "Confirmed",
+      "question": "Do you only have guests and B2B customers (no B2C login)?",
+      "default": "Only guests and B2B customers.",
+      "why": "A B2C login would need a second price / visibility logic."
+    },
+    {
+      "group": "B. Customer & access",
+      "id": "B2",
+      "item": "Hide prices for guests",
+      "requirement": "Prices and ordering only after login",
+      "source": "brief",
+      "type": "App",
+      "solution": "Lock app rule: hide price + ATC for guests, 'Log in to see prices' message",
+      "app": "Login to see price",
+      "p1": 1,
+      "status": "Confirmed"
+    },
+    {
+      "group": "B. Customer & access",
+      "id": "B3",
+      "item": "Product visibility by group",
+      "requirement": "Some products only for trained customers",
+      "source": "brief",
+      "type": "App",
+      "solution": "Lock app rule per product + request-access link to the contact form",
+      "app": "Login to see price",
+      "p1": 3,
+      "status": "TBD",
+      "question": "Which customer groups see which products?",
+      "default": "One restricted product group, unlocked by customer tag."
+    },
+    {
+      "group": "C. Pricing & orders",
+      "id": "C1",
+      "item": "Quick order + reorder",
+      "requirement": "Quick order form for large / returning customers",
+      "source": "brief",
+      "type": "App",
+      "solution": "Quick order app page; reorder = Eurus default in the account",
+      "app": "Quick order",
+      "p1": 2,
+      "status": "Confirmed",
+      "self": "Partly — client adds the quick-order page to the menu"
+    },
+    {
+      "group": "C. Pricing & orders",
+      "id": "C2",
+      "item": "Minimum order value",
+      "requirement": "No orders under a minimum amount",
+      "source": "brief",
+      "type": "App",
+      "solution": "Order-limit app rule + cart message",
+      "app": "Order limits",
+      "p1": 2,
+      "status": "Confirmed"
+    },
+    {
+      "group": "C. Pricing & orders",
+      "id": "C3",
+      "item": "Volume / tier discounts",
+      "requirement": "Optional: tiered pricing",
+      "source": "brief",
+      "type": "App",
+      "solution": "Customer tags bronze / silver / gold + discount app conditions",
+      "optional": 3,
+      "status": "TBD",
+      "question": "Same tiers for all customer groups?",
+      "default": "3 tiers by customer tag."
+    },
+    {
+      "group": "C. Pricing & orders",
+      "id": "C4",
+      "item": "Barcode scanner reorder",
+      "requirement": "Optional: scan a product barcode to reorder",
+      "source": "brief",
+      "type": "Customize",
+      "solution": "JS barcode library on a theme page → redirect to the product",
+      "p2": 12,
+      "status": "Open"
+    },
+    {
+      "group": "D. Theme & pages",
+      "id": "D1",
+      "item": "General styling",
+      "requirement": "Header, footer, labels, login popups, cart drawer",
+      "type": "Supported",
+      "solution": "Eurus settings, no custom design",
+      "p1": 4,
+      "status": "Confirmed",
+      "question": "Brand colours, fonts, preferred Eurus preset?",
+      "default": "Eurus default preset with your logo and colours."
+    },
+    {
+      "group": "D. Theme & pages",
+      "id": "D2",
+      "item": "Home / collection / product",
+      "type": "Supported",
+      "solution": "Free setup with the theme licence",
+      "p1": 0,
+      "status": "Confirmed",
+      "note": "Free Setup — nội bộ ~5h"
+    },
+    {
+      "group": "D. Theme & pages",
+      "id": "D3",
+      "item": "Account pages",
+      "requirement": "Login, register, dashboard, order history, addresses",
+      "type": "Supported",
+      "solution": "Shopify new customer accounts (hosted by Shopify, branding via checkout & accounts editor); the theme can't change these pages",
+      "p1": 0,
+      "status": "Confirmed",
+      "note": "Không ET account page — theme không can thiệp được"
+    },
+    {
+      "group": "D. Theme & pages",
+      "id": "D4",
+      "item": "Policies",
+      "requirement": "Legally compliant T&C, imprint, privacy",
+      "type": "Merchant",
+      "solution": "Client provides content; BSS publishes 4 policy pages",
+      "p1": 1,
+      "status": "Confirmed",
+      "self": "Yes — client writes the texts"
+    },
+    {
+      "group": "E. Payment & fulfillment",
+      "id": "E1",
+      "item": "Invoice payment",
+      "requirement": "Pay by invoice via a local provider",
+      "type": "Integration",
+      "solution": "Provider's Shopify app; client holds the contract and credentials",
+      "p1": 3,
+      "status": "TBD"
+    },
+    {
+      "group": "E. Payment & fulfillment",
+      "id": "E2",
+      "item": "3PL / warehouse",
+      "requirement": "Connect the shop to the logistics partner",
+      "type": "Integration",
+      "solution": "Connector app if the 3PL has one (configured by client + 3PL); else custom app — see decision matrix",
+      "status": "Open",
+      "question": "Which 3PL / warehouse system, and is real-time sync required?",
+      "default": "3PL's Shopify connector app.",
+      "note": "TBC after technical evaluation"
+    },
+    {
+      "group": "F. Languages",
+      "id": "F1",
+      "item": "Multi-language",
+      "requirement": "German, English, French",
+      "type": "App",
+      "solution": "Translate & Adapt: default + 2 auto-translated languages",
+      "app": "Translate & Adapt",
+      "p1": 1,
+      "status": "TBD",
+      "question": "Is a 4th language needed?",
+      "default": "3 languages; a 4th needs manual translation or a paid app."
+    }
+  ],
+  "matrices": [
+    {
+      "name": "3PL integration",
+      "title": "Decision matrix — Shopify ↔ 3PL integration",
+      "columns": [
+        "Criteria",
+        "Real-time API sync",
+        "Batch CSV / XML sync (e.g. every 15 min)"
+      ],
+      "rows": [
+        [
+          "Order transfer",
+          "Instant",
+          "Next batch (up to 15 min)"
+        ],
+        [
+          "Inventory",
+          "Always up to date",
+          "Slight lag, overselling possible on low stock"
+        ],
+        [
+          "Effort",
+          "Higher — custom app on the 3PL API, error handling",
+          "Lower — file exchange via SFTP"
+        ],
+        [
+          "Maintenance",
+          "Follows API changes",
+          "Low — file formats rarely change"
+        ],
+        [
+          "Recommendation",
+          "Real-time visibility is a must",
+          "15 min is enough and cost matters; hybrid: orders by API, stock / tracking by batch"
+        ]
+      ],
+      "verdict": "Hybrid: orders by API (real time), stock and tracking by batch every 15 min — lower cost, enough for the client's volume."
+    }
+  ],
+  "outOfScope": [
+    "Product data entry and translations of client content (client provides)",
+    "Go-live / DNS switch is part of PM, not a separate line",
+    "Custom 3PL app — estimated only after technical evaluation"
+  ],
+  "clientActions": [
+    "Provide sample product export and images",
+    "Sign contracts with the payment and 3PL providers",
+    "Approve the default answers in the Questions tab"
+  ],
+  "access": [
+    "Shopify store: collaborator access (themes, apps, settings)",
+    "3PL: API documentation or connector app account"
+  ]
+}

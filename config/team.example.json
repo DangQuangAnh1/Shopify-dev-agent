@@ -1,0 +1,14 @@
+{
+  "_comment": "Copy to config/team.json (gitignored) and fill real names. Who gets a PMS task back: scripts/team.mjs.",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "shifts": { "day": { "from": "08:00", "to": "19:00" }, "night": { "from": "19:00", "to": "08:00" } },
+  "people": { "<PM 1>": { "shift": "day" }, "<PM 2>": { "shift": "night" }, "<Dev lead>": { "shift": "day" } },
+  "roles": {
+    "pmReview": { "status": "PM review" }, "testing": { "status": "Testing" },
+    "reviewCode": { "status": "Review code" }, "devCheck": { "status": "PM review" }
+  },
+  "projects": [
+    { "name": "Eurus", "tasks": ["CSShopifyThemes-"], "pmReview": ["<PM 1>", "<PM 2>"], "testing": [], "reviewCode": ["<Dev lead>"], "devCheck": ["<Dev lead>"] },
+    { "name": "Other", "tasks": ["*"], "pmReview": [], "testing": [], "reviewCode": ["<Dev lead>"], "devCheck": ["<Dev lead>"] }
+  ]
+}

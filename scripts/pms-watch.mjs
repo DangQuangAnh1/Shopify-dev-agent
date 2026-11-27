@@ -63,12 +63,19 @@ const cfg = {
     '"Bash(node .claude/skills/sda-core/scripts/learnings-init.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/eval-check.mjs:*)"', '"Bash(node .claude/skills/sda-core/scripts/project.mjs:*)"',
     '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/figma/*:*)"', '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/storefront/*:*)"',
     '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/shopify/*:*)"', '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/validate/*:*)"',
+    '"Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/setup/*:*)"',
+    // from the support agent 27/11: shift routing, speed-optimize
+    '"Bash(node scripts/team.mjs:*)"', '"Bash(node .claude/skills/speed-optimize/tools/perf.mjs:*)"',
     'Skill', 'Agent', 'Artifact',
     // official theme docs for customer questions (CLAUDE.md "Customer questions")
     'WebFetch(domain:support.omnithemes.com)', 'WebFetch(domain:help.shopify.com)',
   ],
 };
 const AGENT = config.pms.agentAccountName;
+// Current agent account name + old names (config pms.agentAliases), so posts made before a rename still count as the agent's.
+const AGENTS = [AGENT, ...(config.pms.agentAliases || [])].filter(Boolean);
+// --only=<TASK> (e.g. P62-31): watch that one task only — for a manual test run.
+const ONLY = [...args].find((a) => a.startsWith('--only='))?.slice(7) || null;
 // Dev tasks (Shopify Dev Agent): task-key prefixes listed in config dev.projects → /xu-ly-dev.
 const DEV_PREFIXES = config.dev?.projects || [];
 const isDevTask = (task) => DEV_PREFIXES.some((p) => task.toLowerCase().startsWith(`${p.toLowerCase()}-`));
@@ -184,17 +191,28 @@ async function loginFlow() {
 const isLoginPage = (page) => page.evaluate(() => !!document.querySelector('input[type=password]') || /login/i.test(location.pathname));
 
 async function listTasks(page) {
-  await page.goto(`${PMS}/mytask/index`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-  if (await isLoginPage(page)) throw new Error('LOGIN');
-  return page.evaluate(() => {
-    // Task keys from the task links only (titles can contain id-like text such as "OsF0l3f6av7tf9B8-0").
-    const box = document.querySelector('.wrap-list-task') || document;
-    const KEY = /^[A-Z][A-Za-z]+-\d+$/; // e.g. CSShopifyThemes-3331: letters, dash, number
-    const keys = [...box.querySelectorAll('a[href*="viewtaskdetail"]')]
-      .map((a) => decodeURIComponent(a.getAttribute('href') || '').split(/[/?&#]/).find((p) => KEY.test(p)))
-      .filter(Boolean);
-    return [...new Set(keys)];
-  });
+  // "Assigned To Me" is paginated (/mytask/index/page/<n>): read every page, not only the first one.
+  const keys = new Set();
+  for (let n = 1; n <= 20; n++) {
+    await page.goto(`${PMS}/mytask/index${n > 1 ? `/page/${n}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    if (await isLoginPage(page)) throw new Error('LOGIN');
+    const { found, hasNext } = await page.evaluate((n) => {
+      // Task keys from the task links only (titles can contain id-like text such as "OsF0l3f6av7tf9B8-0").
+      const box = document.querySelector('.wrap-list-task') || document;
+      // Every assigned task, whatever its key looks like (CSShopifyThemes-3331, P62-31…): the path part after "viewtaskdetail/".
+      const found = [...box.querySelectorAll('a[href*="viewtaskdetail"]')]
+        .map((a) => { const p = decodeURIComponent(a.getAttribute('href') || '').split(/[/?&#]/); return p[p.indexOf('viewtaskdetail') + 1]; })
+        .filter((k) => k && /^[\w.-]+$/.test(k));
+      const hasNext = [...document.querySelectorAll('.pagination a')]
+        .some((a) => new RegExp(`/mytask/index/page/${n + 1}$`).test(a.getAttribute('href') || ''));
+      return { found, hasNext };
+    }, n);
+    const before = keys.size;
+    found.forEach((k) => keys.add(k));
+    if (!hasNext || keys.size === before) break;
+  }
+  const all = [...keys];
+  return ONLY ? all.filter((k) => k === ONLY) : all;
 }
 
 // The task page renders comments with Vue from JSON embedded in the HTML (`comments: [...]`, `replies: [...]`,
@@ -250,7 +268,7 @@ async function readTask(page, key, agent) {
   const thread = replies.filter((r) => String(r.comment_id) === String(req.id))
     .map((r) => ({ who: r.user || '', text: text(r.content), html: r.content || '', at: ts(r.date_create) }))
     .sort((a, b) => a.at - b.at);
-  const isAgent = (r) => r.who.includes(agent);
+  const isAgent = (r) => AGENTS.some((a) => r.who.includes(a)); // `agent` kept in the signature for callers
   const last = thread[thread.length - 1];
   // Any reply posted by the agent account counts (header is "[<model>]: N min"); test replies don't.
   const lastIsAgentFinal = !!last && isAgent(last) && !/\(test/i.test(last.text);
