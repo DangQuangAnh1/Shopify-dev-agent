@@ -60,11 +60,11 @@ Models tend to guess. Here a guess is a defect, not a shortcut.
 - **One row at a time**: before writing a row's note, re-read that row's requirement, solution and notes cells (and
   the tab it points to); the note answers that row, names its ID only when quoting another row, and never contradicts
   its own verdict or hours.
-- **Verdict words** (the `AI Verdict` column; `sheet-copy.mjs` checks them against the numbers): `Khớp` (AI = dev) ·
+- **Verdict words** (a `Verdict` column, only when the operator wants one; `sheet-copy.mjs` checks it against the numbers): `Khớp` (AI = dev) ·
   `Điều chỉnh ↓` / `↑` (+ why) · `Sai giải pháp` · `Dev chưa tính` (dev cell empty) · `Open` (ET 0, hours in the
   expected column) · `Chưa ET (integration)` / `Khách làm` (no hours) · `Gộp <ID>` (ET 0, hours on the first row of a
   merged dev group). A row that is both → `Điều chỉnh ↓ + Open (…)`. The `verdictMismatch` warning must be empty.
-- **Note style** (AI Note / reply notes): 1–4 short sentences, about 400 characters at most, in plain Vietnamese
+- **Note style** (Note column / reply notes): 1–4 short sentences, about 400 characters at most, in plain Vietnamese
   written like a person (load the **humanizer** skill before writing them): say what the path is, the evidence code
   and the hours split; no long dashes (— –), arrows (→), bold, staged openers or repeated closers. Evidence URLs go
   once in the legend under the table, not in every note. `sheet-copy.mjs` warns `noteStyle`; it must be empty.

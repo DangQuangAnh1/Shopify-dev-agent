@@ -19,7 +19,7 @@ evidence, every row names its path (có sẵn / app / custom).
 | 5 | **Solution per row — before any ET** | Own reasoning first: `solution-patterns.md` "Think each requirement through" (need → store + theme → feasibility layer → ≥ 2 candidates → compare app vs custom → decide → verify), then the team's writing rules + area tables as a check; `themes/<theme>/FEATURES.md` + theme schema of the client's version (section 1 item 3) | Feasibility verdict, solution `=> decision` + deciding criterion, options, reshape / drop, our understanding, `self`, question + default + why, status |
 | 6 | **Level + ET** | `presale.md`: Team rules → level L0–L3 (1d) → section 3 values | ET per row; internal note `L<n>: <reason>` |
 | 7 | **Totals + sanity** | +20 % PM / QA / QC / BA, ±30 % (±40 % before discovery), 1b checks, typical project sizes | Phase 1 / Optional / Phase 2 totals |
-| 8 | **Deliverable — one mode** | **A. The task asks to fill an existing file** (client questionnaire, BA WBS, dev ET sheet): a COPY with AI columns — `sheet-copy.mjs fill` (`AI Solution`, `AI ET (h)`, `AI Note`; add `AI Question` / `AI Default` / `AI Status` when the file has no such columns; totals as `notes` rows under the table). With a dev ET column → also compare (presale.md 1b). **B. Default**: `proposal.json` started from `proposal-template.json` → `proposal-xlsx.mjs` (section 6). Never edit the original. `drive-upload.sh` the result. | Drive link |
+| 8 | **Deliverable — one mode** | **A. The task asks to fill an existing file** (client questionnaire, BA WBS, dev ET sheet): a COPY with the ET columns of `lessons.md` (default `New ET (h)` · `Hạ tầng` · `Note` · `Cần hỏi KH`) — `sheet-copy.mjs fill` (add `AI Question` / `AI Default` / `AI Status` when the file has no such columns; totals as `notes` rows under the table). With a dev ET column → also compare (presale.md 1b). **B. Default**: `proposal.json` started from `proposal-template.json` → `proposal-xlsx.mjs` (section 6). Never edit the original. `drive-upload.sh` the result. | Drive link |
 | 9 | **Reply + hand back** | presale-flow.md reply (one line per requirement, totals, assumptions, Optional / Phase 2, questions, the link) | PMS comment, log time, status, assignee |
 
 **The common template.** Every presale / project deliverable has the same 3 tabs, nothing more:
@@ -43,7 +43,7 @@ client) → block in the Apps tab. Only with `extraTabs`: `gap[{area,current,tar
 - `node -e "import('./.claude/skills/estimate/sheet-copy.mjs').then(m=>m.dump('<file>.xlsx'))"` → `row: A=… | B=…` per tab
   (tabs named like access / login / password are skipped).
 - `node -e "import('./.claude/skills/estimate/sheet-copy.mjs').then(m=>m.fill(['<in>.xlsx','jobs/<JOB>/<TASK>-AI.xlsx','jobs/<JOB>/fill.json']))"`
-  with `fill.json` = `{"sheet":"<tab>","headerRow":<n>,"columns":["AI Solution","AI ET (h)","AI Note"],"rows":{"<row>":["…",2,"…"]},"notes":[["<row>","Total AI ET: …"]]}`.
+  with `fill.json` = `{"sheet":"<tab>","headerRow":<n>,"columns":["New ET (h)","Note"],"rows":{"<row>":["…",2,"…"]},"notes":[["<row>","Total AI ET: …"]]}`.
   The AI columns go right of the last column holding a value (formatted empty cells don't count), or right after
   `"after": "<letter>"`; ET values as numbers; `"styleFrom"` copies the style of a neighbour column; a value
   `{"f":"SUM(I30:I159)"}` writes a formula (AI total row).
@@ -140,7 +140,7 @@ No go-live row and no storefront-password work (presale.md section 1).
      `xác minh trên theme trial trước khi chốt`;
    - part of the wish can't be done (platform, plan, theme, app limit) → say so in the row with the link to the
      limit, and a concrete suggestion (reshape, other app, plan upgrade + cost, Phase 2). Never hide it in hours.
-7. **Note (AI Note / Dev Note — the reviewer's proof; Vietnamese is fine, hidden before sending)**. Every row:
+7. **Note (Note column / Dev Note — the reviewer's proof; Vietnamese is fine, hidden before sending)**. Every row:
    - **Supported (theme)**: `<Theme> <version>: <section / block / setting exact name> — <doc URL>` + limits that matter.
    - **App**: `<App> <plan, $/month>: dùng tính năng <feature> — <listing / doc URL>` + what the app does NOT cover
      and who covers it (theme, custom, client). One feature per claim, each with its link.

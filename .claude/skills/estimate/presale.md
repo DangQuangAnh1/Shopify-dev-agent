@@ -3,7 +3,7 @@
 Use this file when the request asks for a **high-level ET of a whole project**: a new store build, a theme migration or
 revamp, a platform migration (Woo / Wix / Magento / BigCommerce / Haravan → Shopify), a B2B setup, a store setup,
 a speed / SEO / site audit, or a custom feature sized for a proposal.
-These ETs are **team dev hours** (a human dev builds it), not agent run time — the SKILL.md table is for support
+These ETs are **team dev hours** (a dev builds it, working with a coding agent: see `lessons.md` "Sizing"), not agent run time — the SKILL.md table is for support
 changes done by the agent. Never mix the two in one total.
 Values below are distilled from the team's past presale proposals (dev ET columns reviewed by BA / lead).
 **Structure and deliverable** (requirement catalogue, row fields, phases, the proposal xlsx): `proposal-framework.md`.

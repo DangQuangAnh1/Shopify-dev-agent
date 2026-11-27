@@ -58,18 +58,18 @@ code. Shopify plan: by the client's needs. Then the ET block
   (Low rows by ID), `- Giả định: …`, `- Phase 2 / tuỳ chọn: …`,
   `- Câu hỏi cho KH: …` (presale.md section 2). Numbers from `presale.md`; no matching row → `(ước lượng)`.
   Total > 40h or unclear requirements → `- Lưu ý: ET sơ bộ ±30 %, cần dev review`.
-- "Thêm cột AI ET (+ AI Note)" → `dump` the whole workbook and read EVERY tab first (SKILL.md section 0 "Read every
-  source"; declare them in `"tabsRead"`), use the columns `AI ET (h)`, `AI Expected (h)`, `AI Verdict`, `AI Note`
+- "Thêm cột ET (+ Note)" → `dump` the whole workbook and read EVERY tab first (SKILL.md section 0 "Read every
+  source"; declare them in `"tabsRead"`), use the operator's layout in `lessons.md` (default: `New ET (h)` · `Hạ tầng (cột riêng cho custom app)` · `Note` · `Cần hỏi KH`; a `Verdict` column only when asked)
   (verdict words and note style: SKILL.md section 0; notes 1–4 short human sentences, humanizer skill), evidence codes explained once in `notes` under the table. Run
   `sheet-copy.mjs check` first (text numbers like `0,5`, merged cells, totals ≠
   row sum → list them under `- Lưu ý` and count them right in the AI total), then write a COPY of the downloaded xlsx with `sheet-copy.mjs fill` (skill estimate; `dump`
-  to read it): columns (`AI Solution` +) `AI ET (h)` + `AI Note` after the dev's ET / Dev Note columns, same rows as
+  to read it): those columns right after the dev's ET / Dev Note columns, same rows as
   the original, total rows at the bottom — let the script write them: `"totals": {"devCol": "<dev ET column>",
-  "expectedColumn": "AI Expected (h)"}` (add `AI Expected (h)` to `columns` for Open rows) → AI dev SUM, +20 % PM,
+  "expectedColumn": "<expected column>"}` only when Open rows keep their hours apart (operator default: Open rows are done, hours in the ET column) → AI dev SUM, +20 % PM,
   total, Open expected, rows without an AI ET (integration: leave the cell empty, never 0), the dev total with text
   numbers counted, and the AI / dev ratio flagged outside 0.7–1.3 (operator asks for dev hours only → `"pmPct": 0`:
   no PM row, and the reply says `Tổng ET dev: Xh` without the `+20 %` part); use the printed `totals` in the reply, never
-  re-add by hand; every `AI Note` follows `proposal-framework.md` section 4 items 6–7 (which
+  re-add by hand; every Note follows `proposal-framework.md` section 4 items 6–7 (which
   theme section / app feature / native setting, each with its link; what needs Custom Liquid; what can't be done +
   suggestion; no hours without evidence); `drive-upload.sh` it and link it in "Kết quả". Never edit the original
   sheet, unless the operator explicitly asks — then `"inPlace": true` (automatic backup, path in the reply). Don't copy credential cells (Access tabs) — flag them in `- Lưu ý`.

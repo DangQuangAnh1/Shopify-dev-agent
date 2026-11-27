@@ -27,3 +27,10 @@ Columns:
 | 2026-11-27 | V546-WBS | presale | POS setup for ~10 outlets (locations, staff, settings) | - | 0 (client, BSS sends guides) | 0 (client) | - | operator: on-site POS work stays with the client |
 | 2026-11-27 | V546-WBS | presale | ERP (SAP) custom app, code only, 5 flows + base | - | 32 (Low) | 6 (hosting only) | - | discovery / SAP tests / UAT not included |
 | 2026-11-27 | V546-WBS | presale | GA4 + Meta + Google feed via channel apps, team-rule ET | - | 2.5 | 10 | - | operator: app rows take the team-rule ET (was 4) |
+| 2026-11-27 | V546-WBS | presale | custom app hosting + fixed IP (operator final) | - | 2 | 4 | - | operator edit in the shared sheet |
+| 2026-11-27 | V546-WBS | presale | custom app base (framework, DB, queue, log) code (operator final) | - | 12 | 10 | - | operator edit |
+| 2026-11-27 | V546-WBS | presale | cookie banner (Shopify privacy) + theme age popup (operator final) | Xtra 8.3 (trial) | 1 | 1.5 | - | operator edit |
+| 2026-11-27 | V546-WBS | presale | SEO basic + 301 map, ~7k SKUs (operator final) | - | 4 / 4 | 3 / 3 | - | operator edit |
+| 2026-11-27 | V546-WBS | presale | extra JSON-LD types (operator final) | Xtra 8.3 (trial) | 5 | 4 | - | operator edit |
+| 2026-11-27 | V546-WBS | presale | migration via 3rd-party service (operator final) | - | 3 | 4 | - | operator edit |
+| 2026-11-27 | V546-WBS | presale | collection bottom-content metafield (operator final) | Xtra 8.3 (trial) | 0.5 | 0 | - | operator edit |
