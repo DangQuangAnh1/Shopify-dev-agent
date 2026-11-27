@@ -173,9 +173,11 @@ expect 1 "handoff incomplete" node "$ROOT/.claude/skills/sda-core/scripts/handof
 grep -q 'verify.md' "$J/handoff.md" && ok || bad "handoff lists missing verify.md"
 echo '{"themeCheck":{"errors":0}}' > "$J/checks.json"; echo "Verdict: PASS" > "$J/verify.md"; echo "none" > "$J/review.md"
 echo "notes" > "$J/tester-notes.md"; echo "<p>reply</p>" > "$J/pms-reply.md"; : > "$J/after-desktop.png"
+expect 1 "handoff refused without learn.json" node "$ROOT/.claude/skills/sda-core/scripts/handoff.mjs" "$J"
+echo '{"task":"T-1"}' > "$J/learn.json"
 expect 0 "handoff complete" node "$ROOT/.claude/skills/sda-core/scripts/handoff.mjs" "$J"
 grep -q 'sections/a.liquid' "$J/handoff.md" && ok || bad "handoff lists changed file"
-J="$TMP/h2"; mkdir -p "$J"; echo '{"level":"chua-ro"}' > "$J/classify.json"; echo "1. Figma?" > "$J/questions.md"; echo "<p>q</p>" > "$J/pms-reply.md"
+J="$TMP/h2"; mkdir -p "$J"; echo '{"level":"chua-ro"}' > "$J/classify.json"; echo "1. Figma?" > "$J/questions.md"; echo "<p>q</p>" > "$J/pms-reply.md"; echo '{"task":"T-2"}' > "$J/learn.json"
 expect 0 "handoff for chua-ro" node "$ROOT/.claude/skills/sda-core/scripts/handoff.mjs" "$J"
 
 echo "sda core: $pass passed, $fail failed"

@@ -73,6 +73,7 @@ grep -q 'ID 222, unpublished' "$G" && grep -q 'Theme : Dev' "$G" && ok || bad "g
 grep -q 'Live  : Live .*ID 111, live).*KHÔNG push' "$G" && ok || bad "guide: live theme + KHÔNG push"
 grep -q 'shopify theme push --store st --theme 222' "$G" && ok || bad "guide: push command for the dev theme"
 grep -q 'shopify theme pull --store st --theme 111 --path' "$G" && ok || bad "guide: live pull into its own folder"
+grep -q 'shopify theme pull --store st --live$' "$G" && ok || bad "guide: live pull with --live"
 grep -q 'theme push --store st --theme 111' "$G" && bad "guide must never push to live" || ok
 grep -qx '/theme-guide.md' "$P/.git/info/exclude" && ok || bad "guide excluded from project git"
 grep -qx '/.shopify-dev-agent/' "$P/.git/info/exclude" && ok || bad "agent folder excluded in .git/info/exclude"
@@ -140,7 +141,7 @@ grep -q 'LIVE HEADING\|DEV HEADING' "$P/templates/index.json" && bad "project JS
 
 # --- handoff requires both previews ---
 rm -f "$J/preview-dev.json"
-echo '{"x":1}' > "$J/checks.json"; echo "Verdict: PASS" > "$J/verify.md"; echo r > "$J/review.md"; echo n > "$J/tester-notes.md"; echo p > "$J/pms-reply.md"; : > "$J/after-desktop.png"
+echo '{"x":1}' > "$J/checks.json"; echo "Verdict: PASS" > "$J/verify.md"; echo r > "$J/review.md"; echo n > "$J/tester-notes.md"; echo p > "$J/pms-reply.md"; : > "$J/after-desktop.png"; echo '{"task":"T-1"}' > "$J/learn.json"
 expect 1 "handoff without dev preview" node "$A/.claude/skills/sda-core/scripts/handoff.mjs" "$J"
 grep -q 'preview-dev.json' "$J/handoff.md" && ok || bad "handoff names the missing dev preview"
 $PJ preview "$J" --content dev >/dev/null 2>&1

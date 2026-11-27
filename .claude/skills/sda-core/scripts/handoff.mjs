@@ -5,6 +5,7 @@
 // Required for code tasks (nho/vua/lon): classify.json, fix.diff (or work/), checks.json, verify.md, review.md,
 // at least one after-*.png, tester-notes.md, pms-reply.md. Plan tasks (chua-ro / can-ba / lon before approval):
 // classify.json + questions.md | app-plan.md | plan.md, and pms-reply.md.
+// Every task: learn.json (learnings-commit.mjs — task row + lessons committed in the experience store).
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { changes } from './lib/baseline.mjs';
 import { join, resolve, basename } from 'node:path';
@@ -46,6 +47,7 @@ if (codeTask) {
 else if (level === 'can-ba' && !has('app-plan.md')) missing.push('app-plan.md');
 else if (level === 'lon' && !has('plan.md')) missing.push('plan.md');
 if (!has('pms-reply.md')) missing.push('pms-reply.md');
+if (!has('learn.json')) missing.push('learn.json (skill sda-learnings → learnings-commit.mjs: dòng task + bài học, commit kho)');
 
 const fileStats = [];
 for (const m of diff.matchAll(/^diff --git a\/(\S+) b\/\S+\n([\s\S]*?)(?=^diff --git |(?![\s\S]))/gm)) {

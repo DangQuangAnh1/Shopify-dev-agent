@@ -2,8 +2,8 @@
 // Create the experience-store layout (docs/shopify-dev-agent-plan.md Mục 4.1) — only what is missing.
 //   node .claude/skills/sda-core/scripts/learnings-init.mjs [--root <dir>]      default: config learnings.repoPath (knowledge)
 // Never overwrites an existing file; `git init` only when the folder is not a git repo yet.
-// The real store is a separate repo on x-gitlab: when it exists, clone it into knowledge/ instead and run this
-// only to add missing folders. The agent never pushes this repo (Ánh pushes after review).
+// The store is TRACKED in the agent repo (knowledge/), so it travels with every clone; this only adds missing
+// folders. Lessons are committed by learnings-commit.mjs; the agent never pushes (Ánh pushes after review).
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -88,7 +88,9 @@ for (const [rel, content] of Object.entries(FILES)) {
   writeFileSync(p, content);
   made.push(rel);
 }
-if (!existsSync(join(base, '.git'))) {
+// knowledge/ is tracked in the agent repo: no separate repo when the folder already sits inside a git work tree.
+const inRepo = spawnSync('git', ['-C', existsSync(base) ? base : dirname(base), 'rev-parse', '--is-inside-work-tree'], { encoding: 'utf8' }).stdout.trim() === 'true';
+if (!inRepo && !existsSync(join(base, '.git'))) {
   const r = spawnSync('git', ['init', '-q', base], { encoding: 'utf8' });
   if (r.status !== 0) { console.error(`git init failed: ${r.stderr}`); process.exit(1); }
   made.push('.git (git init)');

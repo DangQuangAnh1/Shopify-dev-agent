@@ -11,5 +11,4 @@ config/agent.json
 workspaces/
 output/
 stores/*
-knowledge/
 project.local.json

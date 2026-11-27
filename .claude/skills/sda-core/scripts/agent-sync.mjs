@@ -6,8 +6,9 @@
 //   node .claude/skills/sda-core/scripts/agent-sync.mjs from-main        update this copy to the main repo's committed branch
 //                                                                        (only when this copy has no unsynced changes)
 // Main repo = this copy's `origin` when it is a local folder (git clone <main> <project>/.shopify-dev-agent), or --main <dir>.
-// Only tracked agent files count; gitignored runtime data (jobs/, state/, knowledge/, config/agent.json, .env,
-// project.local.json, node_modules) never moves. Lessons already go to the main store directly (project mode config).
+// Only tracked agent files count; gitignored runtime data (jobs/, state/, config/agent.json, .env, project.local.json,
+// node_modules) never moves. knowledge/ is tracked but committed by learnings-commit.mjs (main store when setup found the
+// main repo, else this copy's own knowledge/ — push this copy to share it).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';

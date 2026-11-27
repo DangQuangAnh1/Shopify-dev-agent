@@ -20,7 +20,7 @@ project install; installed elsewhere, use the same path inside that skills folde
 | Subagent prompts (run as `general-purpose` agents told to read the file) | `.claude/skills/sda-dev-task/agents/sda-verifier.md`, `.claude/skills/sda-review/agents/sda-liquid-reviewer.md` |
 | Node scripts of the dev agent (ESM) | `.claude/skills/sda-core/scripts/*.mjs` (NOT `scripts/` — that folder is the support agent's and is edit-denied) |
 | Figma read / compare scripts (CommonJS copy of agent-setup-theme) | `.claude/skills/sda-figma-build/figma-theme/` (own `package.json`, `"type": "commonjs"`) |
-| Experience store (separate git repo, gitignored) | `knowledge/` (path = config `learnings.repoPath`) |
+| Experience store (tracked in THIS repo — travels with every clone; commit with `learnings-commit.mjs`, Ánh pushes) | `knowledge/` (path = config `learnings.repoPath`) |
 | Tests | `tests/test-sda-*.sh` (picked up by `npm test`) |
 
 ## Config (`config/agent.json`, operator-edited; defaults in `.claude/skills/sda-core/scripts/config.mjs`)

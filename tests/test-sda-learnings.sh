@@ -155,5 +155,25 @@ echo '{"level":"vua","reasons":["CUS-001"]}' > "$J7/classify.json"
 node "$EC" E7 "$J7" >/dev/null; [ $? -eq 1 ] && ok || bad "E7 level vua / 1 CUS accepted"
 node "$EC" E9 "$J7" >/dev/null 2>&1; [ $? -eq 2 ] && ok || bad "unknown case not exit 2"
 
+
+# --- learnings-commit: knowledge/ tracked inside the agent repo, committed (never pushed), task row required ---
+AR="$TMP/agentrepo"; mkdir -p "$AR/jobs/P9-12-345"
+git -C "$AR" init -q && git -C "$AR" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
+node "$T/learnings-init.mjs" --root "$AR/knowledge" >/dev/null || bad "init in agent repo"
+[ ! -e "$AR/knowledge/.git" ] && ok || bad "init inside a repo must not create a nested .git"
+echo "other" > "$AR/unrelated.txt"
+LC() { node "$T/learnings-commit.mjs" "$@" --store "$AR/knowledge" 2>&1; }
+out="$(cd "$AR" && LC "$AR/jobs/P9-12-345")"; [ $? -ne 0 ] || true
+echo "$out" | grep -q 'no row for P9-12' && ok || bad "commit without task row must fail ($out)"
+mkdir -p "$AR/knowledge/projects/P9"
+printf '| Task | Việc | Loại | Mức | ET | Thực tế | Vòng sửa | Kết quả | Bài học |\n|---|---|---|---|---|---|---|---|---|\n| P9-12#345 | test | dev | nho | 1h | 5 min | 1 | handoff | — |\n' > "$AR/knowledge/projects/P9/index.md"
+out="$(cd "$AR" && LC "$AR/jobs/P9-12-345")"
+echo "$out" | grep -q 'LEARN COMMITTED' && ok || bad "commit with row ($out)"
+[ -f "$AR/jobs/P9-12-345/learn.json" ] && ok || bad "learn.json written"
+git -C "$AR" log -1 --name-only --format=%s | grep -q '^learn: P9-12' && ok || bad "commit message"
+git -C "$AR" log -1 --name-only --format= | grep -q unrelated && bad "must commit only knowledge/" || ok
+[ -z "$(git -C "$AR" status --porcelain -- knowledge)" ] && ok || bad "store clean after commit"
+out="$(cd "$AR" && LC "$AR/jobs/P9-12-345")"; echo "$out" | grep -q 'LEARN OK: nothing new' && ok || bad "second run is a no-op ($out)"
+
 echo "sda learnings/eval: $pass passed, $fail failed"
 [ $fail -eq 0 ]

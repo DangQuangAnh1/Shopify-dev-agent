@@ -85,6 +85,8 @@ No extra steps. Note the start time. Log every step to `jobs/<TASK>-<CMT>/timeli
 7. **Learn from this task** (skill sda-learnings, sections 2a + 2): one row in `knowledge/projects/<prefix>/index.md`;
    a lesson only when something was non-obvious (a cause that took investigating, a fix that failed first, a theme /
    app quirk). Timeline `LEARN …`. Also for questions and Cần dev check hand-backs. Never blocks the hand-back.
+   Then `node .claude/skills/sda-core/scripts/learnings-commit.mjs jobs/<JOB>` (commits `knowledge/`, never pushes);
+   a failure goes to `state/alerts.md` — fix it before the next task.
 
 ## Blocked (login / 2FA / CAPTCHA / CLI auth / Chrome disconnected)
 Never type a password or code. Change already pushed and only screenshots / editor checks left → NOT blocked:

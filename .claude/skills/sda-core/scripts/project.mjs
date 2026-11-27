@@ -3,7 +3,7 @@
 // project's files IN PLACE. It never commits, never `git push`es and never pushes a theme; it proves the change works
 // with the content of BOTH the dev theme and the live theme through `shopify theme dev` (temporary preview theme).
 //
-//   node .claude/skills/sda-core/scripts/project.mjs setup --store <store> --dev-theme <id> [--project <dir>]   (operator, once)
+//   node .claude/skills/sda-core/scripts/project.mjs setup --store <store> --dev-theme <id> [--project <dir>] [--main <main agent repo>]   (operator, once)
 //   node .claude/skills/sda-core/scripts/project.mjs info
 //   node .claude/skills/sda-core/scripts/project.mjs start   jobs/<JOB> [--project <dir>]   record the baseline (task start)
 //   node .claude/skills/sda-core/scripts/project.mjs diff    jobs/<JOB>                     → jobs/<JOB>/fix.diff + stat
@@ -88,6 +88,9 @@ shopify theme dev --store ${h}
 \`\`\`
 # Chỉ pull để xem / so sánh (vào thư mục riêng, không đè code project)
 shopify theme pull --store ${h} --theme ${live.id} --path ../live-${live.id}
+
+# Pull theme live (theme đang published, không cần ID) về thư mục hiện tại — ghi đè code project, commit trước
+shopify theme pull --store ${h} --live
 \`\`\`
 Không chạy \`shopify theme push\` với theme ${live.id}. Thay đổi lên live do người duyệt và deploy.
 
@@ -241,9 +244,14 @@ function setup() {
     }
   };
   excludeLines([line, '/theme-guide.md']);
-  // 2. main agent repo (this clone's origin, when it is a local folder) → shared experience store
+  // 2. main agent repo (--main <dir>, or this clone's origin when it is a local folder) → shared experience store.
+  //    None → lessons go to this copy's own knowledge/ (tracked; commit with learnings-commit.mjs, push this copy).
   let mainAgent = null;
-  try {
+  if (opt.main && existsSync(join(resolve(opt.main), '.claude', 'skills', 'sda-core'))) mainAgent = resolve(opt.main);
+  else if (opt.main) die(2, `--main ${opt.main}: not an agent repo (no .claude/skills/sda-core)`);
+  const prevMain = local().mainAgent;
+  if (!mainAgent && !opt.main && prevMain && existsSync(join(prevMain, '.claude', 'skills', 'sda-core'))) mainAgent = prevMain;
+  if (!mainAgent) try {
     const r = spawnSync('git', ['-C', ROOT, 'remote', 'get-url', 'origin'], { encoding: 'utf8' });
     const url = r.status === 0 ? r.stdout.trim().replace(/^file:\/\//, '') : '';
     if (isAbsolute(url) && existsSync(join(url, '.claude', 'skills', 'sda-core'))) mainAgent = url;
