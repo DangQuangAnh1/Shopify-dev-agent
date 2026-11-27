@@ -108,3 +108,9 @@ Task flow differences (sda-dev-task): step 4 = `project.mjs start jobs/<JOB>` (b
 before the task are not counted); step 5 = edit in place, `project.mjs guard` instead of dev-guard/push, `project.mjs diff`
 for `fix.diff`; self-check runs on BOTH previews; handoff requires `preview-dev.json` + `preview-live.json`.
 Support-type requests in project mode also follow `/xu-ly-dev` (the support flow pushes themes, which is not allowed here).
+**Requests made directly in chat** (no PMS task) are still tasks and go through skill **sda-pm** (it creates the job
+below with `pm.mjs start` and enforces the checklist). Before the first edit create a minimal job
+`jobs/<project>-<yyyymmdd>-<slug>/` with `task.md` (the request in the operator's words, design links, preview URL,
+files expected to change). Before saying "xong" / "khớp design" run **sda-verifier** on it (sda-dev-task step 6:
+fresh subagent, only task.md + diff + screenshots + figma/) → `verify.md` must be ĐẠT. No verify.md ĐẠT → report
+"chưa verify" instead of "done". Then the task record + lessons (sda-learnings 2a / 2) like any other task.

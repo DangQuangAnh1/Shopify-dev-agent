@@ -76,8 +76,10 @@ A re-run of the same job with an approval file → continue at step 4 with the a
   - `shopify theme check --path jobs/<JOB>/work --output json` → errors on the changed files only (`themeCheck`).
   - Console: `node .claude/skills/sda-core/scripts/console-check.mjs --url "<preview url>" --out jobs/<JOB>/console.json` (`console`): no new errors.
   - Figma compare (figma-build): the `Test:` flow of sda-figma-build, desktop + mobile (`figmaCompare`).
+  - Any style change with a design (Figma / image): side-by-side crop at the design's width + measured diff table
+    (CLAUDE.md fix principle 7c) — in DevTools before the code, and again after the code round. No table → not done.
   - Screenshots `before-<device>.png` / `after-<device>.png` in the job dir (`node scripts/shot.mjs …`).
-- Still failing → skill **ce-debug** (reproduce, find the cause, fix). At most `maxFixRounds` (3) rounds, then stop:
+- Still failing → skill **ce-debug** (reproduce, find the cause, fix). At most `maxFixRounds` (1) round, then stop:
   "Cần dev check: <what still fails>" in the handoff.
 - `git -C jobs/<JOB>/work diff $(git -C jobs/<JOB>/work rev-list --max-parents=0 HEAD) > jobs/<JOB>/fix.diff`.
 

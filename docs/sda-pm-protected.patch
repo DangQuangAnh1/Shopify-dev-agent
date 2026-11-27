@@ -1,0 +1,64 @@
+diff --git aa/.claude/settings.json bb/.claude/settings.json
+index 0de8e0f..85293a1 100644
+--- aa/.claude/settings.json
++++ bb/.claude/settings.json
+@@ -44,7 +44,8 @@
+       "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/storefront/*:*)",
+       "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/shopify/*:*)",
+       "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/validate/*:*)",
+-      "Bash(git -C knowledge:*)"
++      "Bash(git -C knowledge:*)",
++      "Bash(node .claude/skills/sda-pm/scripts/pm.mjs:*)"
+     ],
+     "ask": [],
+     "deny": [
+@@ -84,7 +85,11 @@
+       "Edit(/scripts/lib/**)",
+       "Edit(/config/agent.json)",
+       "Read(./state/pms-browser/**)",
+-      "Edit(/state/approvals/**)"
++      "Edit(/state/approvals/**)",
++      "Edit(/.claude/skills/sda-pm/scripts/**)",
++      "Edit(/jobs/*/pm.json)",
++      "Edit(/state/pm-active.json)",
++      "Edit(/state/pm-turn.json)"
+     ]
+   },
+   "hooks": {
+@@ -109,8 +114,33 @@
+       },
+       {
+         "matcher": "mcp__claude-in-chrome__javascript_tool|mcp__claude-in-chrome__browser_batch",
+-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/guard-admin-api.mjs\"" }]
++        "hooks": [
++          {
++            "type": "command",
++            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/guard-admin-api.mjs\""
++          }
++        ]
++      }
++    ],
++    "UserPromptSubmit": [
++      {
++        "hooks": [
++          {
++            "type": "command",
++            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/sda-pm/scripts/pm.mjs\" hook-intake"
++          }
++        ]
++      }
++    ],
++    "Stop": [
++      {
++        "hooks": [
++          {
++            "type": "command",
++            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/sda-pm/scripts/pm.mjs\" hook-stop"
++          }
++        ]
+       }
+     ]
+   }
+-}
+\ No newline at end of file
++}

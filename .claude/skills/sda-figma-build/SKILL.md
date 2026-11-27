@@ -90,7 +90,9 @@ the store has a password). Viewports: desktop `1440x900`, mobile `390x844` (or t
 
 ## 5. Fix rounds (B10)
 Anything failing → fix in `work/`, push (step 3), re-run step 4. At most `maxFixRounds` (`node scripts/config.mjs maxFixRounds`,
-default 3) rounds in total. Stuck on the same failure twice → skill **ce-debug** (reproduce, find the cause first).
+default 1) round in total. Tune CSS live in DevTools first (CLAUDE.md fix principle 7): design read first, then
+side-by-side crop at the Figma frame width + measured diff table on every try; the code round only writes what
+already matched, and is checked with the same compare. Never report "khớp design" without that table + image. Stuck on the same failure twice → skill **ce-debug** (reproduce, find the cause first).
 After the last round → stop, keep what passes, list the rest as "Cần dev check: <what still differs>".
 
 ## 6. Write `jobs/<JOB>/checks.json` (read by sda-verifier and .claude/skills/sda-core/scripts/handoff.mjs)

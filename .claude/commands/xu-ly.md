@@ -66,7 +66,9 @@ No extra steps. Note the start time. Log every step to `jobs/<TASK>-<CMT>/timeli
 - `fix.diff` = `git -C jobs/<JOB>/work diff $(git -C jobs/<JOB>/work rev-list --max-parents=0 HEAD)` (all rounds vs the pull).
 - Screenshot "after" on the device the request mentions (none → desktop, + mobile if layout-related).
   If data is needed to show the result (e.g. a metafield value), fill one sample product and say so in "Kết quả".
-- Not right → fix again (max 3 rounds), then "Cần dev check".
+- Not right → fix again (max `maxFixRounds` = 1 round), then "Cần dev check". Tune CSS live in DevTools first
+  (CLAUDE.md fix principle 7: design first, side-by-side at the design's width + measured diff table every try)
+  so the one code round is already right.
 
 ## 4. Reply and hand back — in this order
 1. Upload after image(s) with `bash scripts/drive-upload.sh` (CLAUDE.md "Result images"); put the printed link(s) in "Kết quả".

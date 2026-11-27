@@ -3,6 +3,13 @@ You are a Shopify theme dev (mostly Eurus theme) on team "Support - Eurus Shopif
 One job = the latest `[Request]` comment on a PMS task (pms.bssgroup.vn). Work dir: `jobs/<TASK>-<CMT>/`.
 Talk to the operator in Vietnamese. PMS replies in Vietnamese (team language), using the template below.
 
+# PM first — every chat message (interactive sessions)
+Every operator message goes through skill **sda-pm** before anything else: triage → `pm.mjs start` (job + checklist)
+→ playbook → subagents (sda-verifier, reviewers) → evidence → `pm.mjs close` → report. No file edit before the job
+exists; never "xong / khớp" while `pm.mjs status` lists a missing required step. Hooks enforce it
+(`UserPromptSubmit` → `pm.mjs hook-intake`, `Stop` → `pm.mjs hook-stop`). Watcher runs (`claude -p` from PMS) keep
+their own flow (`/xu-ly`, `/xu-ly-dev`).
+
 # Hard rules
 - NEVER publish / delete / rename themes. Push only via `bash scripts/theme-push.sh`, copy only via `bash scripts/theme-copy.sh`.
   Never call `shopify theme push|duplicate|publish|delete|rename` directly. Scripts + hook block live pushes — don't work around them.
@@ -242,7 +249,24 @@ allowed-tools list matches; only the commands above + git/grep/cp/mkdir/ls/cat/h
    ("banners", "main banner sections", "các ảnh lớn"…) and fix all affected ones, not only the first match.
    In "Xử lý" name each section the way the theme editor sidebar shows it + its position, so the reviewer finds it:
    `<Page> → <section name> thứ <n> (dưới "<previous section>", blocks <first block titles>) → Custom CSS`.
-7. Section `custom_css` (JSON template) is limited to 500 characters: over it Shopify rejects the whole file while
+7. **Style in DevTools first — and prove the match before saying so**:
+   a. **Design first.** Read the design (Figma MCP `get_design_context` / `get_screenshot`, or the image) BEFORE the
+      first CSS line. No design → ask for it; never style from old settings / taste and call it "matching".
+   b. **Tune live**: inject a `<style>` with `javascript_tool` / Playwright evaluate (only that tab, nothing saved; for
+      app embeds in an open shadow DOM append it to `host.shadowRoot`).
+   c. **Compare objectively, every try** (eyeballing a screenshot is NOT a check):
+      - set the viewport so the element has the Figma frame's width (e.g. frame 1600 in a 1924 page → viewport 1924);
+      - crop the SAME region from the Figma screenshot and from ours, paste them side by side (PIL), and look at it;
+      - measure with `getBoundingClientRect` the values Figma gives: widths, heights of inputs/buttons, every gap
+        (heading→divider→first label, label→input, field→field, legend→options), paddings, font size/weight;
+      - write a diff table `| point | Figma | ours |`. Done only when every row matches (±1px) or is listed as
+        "can't change by CSS: <why>" (app text, app-owned features) / "intentionally different: <why>".
+      - check mobile too (412px): no wrapped buttons, nothing overflowing.
+   d. Only then write the final CSS into the code ONCE, test that one code round with the SAME compare (c), and hand
+      back the side-by-side image + diff table. `maxFixRounds` (1) counts code rounds, not DevTools tries.
+   e. Then a fresh **sda-verifier** subagent re-checks it (sda-dev-task step 6) — also for requests made directly in
+      chat (job folder per sda-core "Project mode"). The session that wrote the CSS never self-certifies "khớp".
+8. Section `custom_css` (JSON template) is limited to 500 characters: over it Shopify rejects the whole file while
    `theme-push.sh` still prints OK. Keep it short (short selectors, minified rules); after a push grep its output for
    "error" or check the preview HTML for the new CSS before taking screenshots.
 

@@ -24,11 +24,43 @@
       "Bash(node scripts/update/migrate-data.mjs:*)",
       "Bash(node scripts/update/vendor-diff.mjs:*)",
       "Bash(node scripts/update/review-pdf.mjs:*)",
-      "Bash(bash scripts/drive-download.sh:*)"
+      "Bash(bash scripts/drive-download.sh:*)",
+      "Bash(shopify theme check:*)",
+      "Bash(node .claude/skills/sda-core/scripts/config.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/classify.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/dev-guard.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/sync-live.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/handoff.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/console-check.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/testcase-xlsx.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/learnings-init.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/learnings-check.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/learnings-search.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/eval-check.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/project.mjs:*)",
+      "Bash(node .claude/skills/sda-core/scripts/agent-sync.mjs:*)",
+      "Bash(shopify theme dev:*)",
+      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/figma/*:*)",
+      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/storefront/*:*)",
+      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/shopify/*:*)",
+      "Bash(node .claude/skills/sda-figma-build/figma-theme/scripts/validate/*:*)",
+      "Bash(git -C knowledge:*)",
+      "Bash(node .claude/skills/sda-pm/scripts/pm.mjs:*)"
     ],
     "ask": [],
     "deny": [
       "Edit(/scripts/**)",
+      "Edit(/.claude/skills/sda-core/scripts/dev-guard.mjs)",
+      "Edit(/.claude/skills/sda-core/scripts/classify.mjs)",
+      "Edit(/.claude/skills/sda-core/scripts/config.mjs)",
+      "Edit(/.claude/skills/sda-core/scripts/lib/root.mjs)",
+      "Edit(/.claude/skills/sda-core/scripts/lib/limits.mjs)",
+      "Edit(/.claude/skills/sda-core/scripts/lib/baseline.mjs)",
+      "Edit(/project.local.json)",
+      "Bash(shopify app deploy:*)",
+      "Bash(shopify app release:*)",
+      "Bash(shopify app config push:*)",
+      "Bash(git -C knowledge push:*)",
       "Read(~/AppData/Roaming/rclone/**)",
       "Bash(shopify theme publish:*)",
       "Bash(shopify theme delete:*)",
@@ -53,7 +85,11 @@
       "Edit(/scripts/lib/**)",
       "Edit(/config/agent.json)",
       "Read(./state/pms-browser/**)",
-      "Edit(/state/approvals/**)"
+      "Edit(/state/approvals/**)",
+      "Edit(/.claude/skills/sda-pm/scripts/**)",
+      "Edit(/jobs/*/pm.json)",
+      "Edit(/state/pm-active.json)",
+      "Edit(/state/pm-turn.json)"
     ]
   },
   "hooks": {
@@ -78,7 +114,32 @@
       },
       {
         "matcher": "mcp__claude-in-chrome__javascript_tool|mcp__claude-in-chrome__browser_batch",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/guard-admin-api.mjs\"" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/guard-admin-api.mjs\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/sda-pm/scripts/pm.mjs\" hook-intake"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/sda-pm/scripts/pm.mjs\" hook-stop"
+          }
+        ]
       }
     ]
   }

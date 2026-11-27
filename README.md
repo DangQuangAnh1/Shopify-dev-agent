@@ -8,6 +8,8 @@ chụp before/after và reply kết quả cho CS review. Kế hoạch đầy đ�
 CLAUDE.md                     vai trò, quy tắc, mẫu result.md
 .claude/settings.json         permissions (allow/ask/deny) + hook PreToolUse cho Bash|PowerShell
 .claude/hooks/guard-shopify.sh  chặn publish/delete/rename, --allow-live/--publish, push/duplicate trực tiếp, đọc credential
+.claude/commands/pm.md        mọi tin nhắn chat đi qua PM (skill sda-pm: phân loại → job checklist → subagent → bằng chứng)
+.claude/skills/sda-pm/        PM điều phối; scripts/pm.mjs (checklist, hook UserPromptSubmit/Stop); cài hook: docs/sda-pm-protected.patch
 .claude/commands/xu-ly.md     xử lý 1 job (bước 1–10)
 .claude/commands/nhan-viec.md quét PMS → xử lý các job (scheduled task / loop)
 config/agent.example.json     mẫu cấu hình (copy thành config/agent.json)
@@ -135,7 +137,7 @@ Xem cấu hình đang áp dụng: `node scripts/config.mjs`. Watcher đọc khi 
 | `watch.concurrency` | 1 | Số task làm cùng lúc (không bao giờ 2 task cùng store+theme) |
 | `watch.maxAttempts` | 2 | Một request lỗi bao nhiêu lần thì bỏ qua + báo `state/alerts.md` |
 | `watch.model` | `opus` | Model chạy task (`opus` / `sonnet`) |
-| `maxFixRounds` | 3 | Số vòng sửa → chụp → kiểm tra trước khi "Cần dev check" |
+| `maxFixRounds` | 1 | Số vòng sửa → chụp → kiểm tra trước khi "Cần dev check" (CSS chỉnh trên DevTools tới khi chuẩn rồi mới đưa vào code) |
 | `maxJobsPerRun` | 10 | Số task tối đa mỗi lần `/nhan-viec` (chạy tay) |
 | `push.maxFiles` | 5 | Đổi nhiều file hơn → không push (nghi sai theme), hỏi dev |
 | `push.maxLines` | 150 | Đổi nhiều dòng hơn → không push |

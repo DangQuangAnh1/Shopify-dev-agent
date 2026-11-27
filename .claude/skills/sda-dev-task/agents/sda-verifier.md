@@ -35,7 +35,19 @@ Adapted from the team agent `verifier` (Magento) for Shopify themes.
    - **Looks like Figma**: re-run the comparison yourself on the dev theme preview (no reuse of the coder's numbers):
      `node scripts/shot.mjs --url "<preview url>" --device desktop|mobile --out jobs/<JOB>/verify/<r>-<device>.png [--element "<sel>"] [--measure "<sel>"]`
      (`--measure` prints bounding box + computed style) and, when `.claude/skills/sda-figma-build/figma-theme/` exists, its storefront checks (`scripts/storefront/check-computed-style.js`,
-     `measure-gap.js`) against the facts in `jobs/<JOB>/figma/`. Look at the image next to the Figma PNG.
+     `measure-gap.js`) against the facts in `jobs/<JOB>/figma/`.
+     Looking at two screenshots is NOT a check. Required, per device:
+     1. Render at the Figma frame's width (frame 1600 inside a 1924 page → viewport 1924; mobile frame width, else 412).
+     2. Crop the SAME region from the Figma PNG and from yours, paste them side by side (python PIL) into
+        `jobs/<JOB>/verify/<r>-<device>-side.png`, and look at that image.
+     3. Measure with `getBoundingClientRect` / computed style every value Figma gives: element widths, input / button
+        heights, each vertical gap (heading → divider → first label, label → input, field → field, legend → options),
+        paddings, font size / weight / line-height, colors, radius.
+     4. Table `| điểm | Figma | storefront |` in verify.md; ĐẠT only when every row matches ±1px. A row that cannot be
+        changed by theme code (app text, app-owned control) must say so — it is not silently ĐẠT.
+     - App blocks / app embeds that render in an open shadow DOM (e.g. Shopify Forms `shopify-forms-embed`): query and
+       measure inside `host.shadowRoot` (Playwright CSS locators pierce open shadow roots); a selector that finds
+       nothing is "CHƯA KIỂM TRA ĐỦ", never ĐẠT.
    - **Theme Check**: `shopify theme check --path jobs/<JOB>/work --output json` (only new offences in changed files count).
    - **Console**: re-run the console capture the job used (the command is recorded in `checks.json` `console.cmd`);
      if there is none, use the console section of `checks.json` and write "console: lấy từ checks.json, chưa chạy lại".

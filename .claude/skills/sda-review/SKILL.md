@@ -38,7 +38,7 @@ Input: a job folder `jobs/<JOB>/` with `work/` (git baseline = first commit = th
 ## 4. Act on findings
 - **P0 / P1**: fix before the handoff, in the same `work/`, then re-run the affected self-checks (Theme Check,
   screenshot of that part) and set the row to "đã sửa". A fix that changes visible output → run `sda-verifier` again
-  on that requirement. Counts toward `maxFixRounds` (3); still open after that → level stays, handoff says
+  on that requirement. Counts toward `maxFixRounds` (1); still open after that → level stays, handoff says
   "còn mở" with the finding, and the PMS draft gets `- Cần dev check: …`.
 - **P2 / P3**: fix if cheap and inside the task scope; otherwise "bỏ qua: <lý do>" — listed in the handoff.
 - A finding that is really a design question for the reviewer (Ánh) → "còn mở", in the handoff "Cần Ánh quyết".
